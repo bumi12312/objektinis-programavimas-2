@@ -6,6 +6,9 @@
 #include <vector>
 #include <list>
 #include <string>
+#include <sstream>
+#include <fstream>
+#include <cassert>
 
 using namespace std;
 
@@ -175,4 +178,43 @@ void rankinisSuAdresais() {
         cout << "\nstd::list - galutiniai adresai:\n";
         rodytiSuAdresais(s);
     }
+}
+
+void demonstruotiRuleOfThreeIrIO() {
+    cout << "\n=== RULE OF THREE IR PERDENGTU I/O OPERATORIU DEMONSTRACIJA ===\n\n";
+
+    istringstream iss("Jonas Jonaitis 8 9 7 10 6 9");
+    Studentas s1;
+    iss >> s1;
+
+    dabartinisIsvedimoRezimas() = IsvedimoRezimas::Abu;
+    cout << "1. Nuskaitytas objektas s1 (operator>>):   " << s1 << "\n";
+
+    Studentas s2(s1);
+    s2.setVardas("Petras");
+    cout << "2. Kopijavimo konstruktorius s2(s1) + setVardas(\"Petras\"):\n";
+    cout << "   s1 (liko nepakeistas): " << s1 << "\n";
+    cout << "   s2 (gilioji kopija):   " << s2 << "\n";
+
+    Studentas s3;
+    s3 = s1;
+    s3 = s3;
+    s3.setPavarde("Kazlauskas");
+    cout << "3. Kopijavimo priskyrimas s3 = s1 + setPavarde(\"Kazlauskas\"):\n";
+    cout << "   s1 (liko nepakeistas): " << s1 << "\n";
+    cout << "   s3 (priskirtas):       " << s3 << "\n";
+
+    cout << "4. Destruktoriaus (~Studentas) demonstracija:\n";
+    {
+        Studentas laikinas("Laikinas", "Studentas", {10, 10, 9}, 10);
+        cout << "   Vidiniame bloke sukurtas: " << laikinas << "\n";
+    }
+    cout << "   Isejus is bloko ~Studentas() atlaisvino laikino objekto isteklius.\n";
+
+    dabartinisIsvedimoRezimas() = IsvedimoRezimas::Vidurkis;
+    ofstream fout("demo_studentas.txt");
+    fout << left << setw(20) << "Vardas" << setw(20) << "Pavarde" << "Galutinis (Vid.)\n";
+    fout << s1 << "\n" << s2 << "\n" << s3 << "\n";
+    fout.close();
+    cout << "5. Objektai s1, s2, s3 irasyti i faila demo_studentas.txt per operator<<.\n";
 }
