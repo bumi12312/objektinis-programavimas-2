@@ -321,6 +321,12 @@ Klasėje `Studentas` pilnai realizuoti visi trys specialieji gyvavimo ciklo meto
 
 ### Veikimo demonstracija
 
+<img width="2052" height="512" alt="image" src="https://github.com/user-attachments/assets/09a310d4-e0f3-4f71-b4ad-49b415516ea7" />
+
+#### Irasyta i faila "demo_studentas.txt" (per operator<<)
+
+<img width="1258" height="264" alt="image" src="https://github.com/user-attachments/assets/4bc8b7fe-ac8f-4e76-856c-a454766b37cf" />
+
 </details>
 
 # Išvados
