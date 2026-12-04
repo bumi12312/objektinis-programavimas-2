@@ -301,10 +301,10 @@ Matavimai atlikti naudojant `std::vector` ir greičiausią 3-iąją dalijimo str
 </details>
 
 <details>
-<summary><b>`Studentas` klasės *Rule of Three* ir perdengtų operatorių paaiškinimas (v1.2)</b></summary>
+<summary><b><code>Studentas</code> klasės <i>Rule of Three</i> ir perdengtų operatorių paaiškinimas (v1.2)</b></summary>
 
 ### Trijų metodų taisyklė (*Rule of Three*)
-Klasėje `Studentas` pilnai realizuoti visi trys specialieji gyvavimo ciklo metodai (papildyti perkėlimo konstruktoriumi ir priskyrimo operatoriumi):
+Klasėje `Studentas` realizuoti visi trys specialieji gyvavimo ciklo metodai:
 * **Kopijavimo konstruktorius (`Studentas(const Studentas& other)`):** sukuria nepriklausomą objekto kopiją (nukopijuoja `vardas_`, `pavarde_`, `nd_` vektorių ir galutinius balus), todėl pakeitus kopiją originalas lieka nepakitęs.
 * **Kopijavimo priskyrimo operatorius (`Studentas& operator=(const Studentas& other)`):** saugiai perrašo egzistuojančio objekto laukus (`if (this != &other)` apsauga nuo savipriskyros) ir grąžina `*this`.
 * **Destruktorius (`~Studentas()`):** išvalo pažymių vektorių (`nd_.clear()`) ir atlaisvina objekto valdomus išteklius jam baigus gyvavimo ciklą.
@@ -323,7 +323,7 @@ Klasėje `Studentas` pilnai realizuoti visi trys specialieji gyvavimo ciklo meto
 
 <img width="2052" height="512" alt="image" src="https://github.com/user-attachments/assets/09a310d4-e0f3-4f71-b4ad-49b415516ea7" />
 
-#### Irasyta i faila "demo_studentas.txt" (per operator<<)
+#### Įrašyta į failą „demo_studentas.txt“ (per operator<<)
 
 <img width="1258" height="264" alt="image" src="https://github.com/user-attachments/assets/4bc8b7fe-ac8f-4e76-856c-a454766b37cf" />
 
@@ -342,5 +342,5 @@ Klasėje `Studentas` pilnai realizuoti visi trys specialieji gyvavimo ciklo meto
 
 # Išvados (v1.2)
 
-1. ***Rule of Three* ir *Rule of Five* suderinamumas:** Realizavus kopijavimo konstruktorių, kopijavimo priskyrimo operatorių ir destruktorių kartu su `noexcept` perkėlimo (*move*) metodais, `Studentas` objektai saugiai kopijuojami be atminties nutekėjimo, o perkėlimo operacijos išlaiko maksimalią `v1.1` spartą.
-2. **Perdengtų `>>` ir `<<` operatorių nauda:** SRAUTO tipo tikrinimas (`&is == &std::cin` ir `&os == &std::cout`) leidžia vienu ir tuo pačiu interfeisu patogiai skaityti bei išvesti `Studentas` objektus tiek terminale, tiek failuose, o išsaugotos srauto formato vėliavėlės apsaugo išorinį kodą nuo netikėtų formatavimo pasikeitimų.
+1. **Trijų metodų taisyklė (*Rule of Three*):** Realizavus kopijavimo konstruktorių, kopijavimo priskyrimo operatorių (su `this != &other` apsauga nuo savipriskyros) ir destruktorių, `Studentas` objektai kopijuojami nepriklausomai – pakeitus kopiją originalus objektas lieka nepakeistas, o baigus darbą ištekliai tvarkingai atlaisvinami.
+2. **Perdengtų `>>` ir `<<` operatorių universalumas:** Srauto tipo tikrinimas (`&is == &std::cin` ir `&os == &std::cout`) leidžia vienu interfeisu patogiai atlikti tiek interaktyvią įvestį ir lentelinį išvedimą terminale, tiek automatinį duomenų skaitymą iš failų bei įrašymą į juos, kartu išsaugant pradines srauto formato vėliavėles.
