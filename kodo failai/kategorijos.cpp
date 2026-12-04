@@ -1,13 +1,14 @@
 #include "kategorijos.h"
 #include "isvestis.h"
+#include "rusiavimas.h"
 #include <iostream>
 #include <algorithm>
 
 using namespace std;
 
-Kategorijos dalintiStudentus(const vector<Studentas>& s) {
+Kategorijos dalintiStudentus(const vector<Studentas> &s) {
     Kategorijos k;
-    for (const auto& stud : s) {
+    for (const auto &stud : s) {
         if (stud.galutinisVid() < 5.0)
             k.vargsiukai.push_back(stud);
         else
@@ -15,16 +16,20 @@ Kategorijos dalintiStudentus(const vector<Studentas>& s) {
     }
     return k;
 }
-void kategorijos(const vector<Studentas>& s) {
+
+void kategorijos(const vector<Studentas> &s) {
     if (s.empty()) {
         cout << "Duomenu nera - pirma nuskaityk arba sugeneruok duomenis.\n";
         return;
     }
+    pasirinktiRusiavima();
     Kategorijos k = dalintiStudentus(s);
-    sort(k.vargsiukai.begin(), k.vargsiukai.end(), comparePagalGalutini);
-    sort(k.kietiakiai.begin(), k.kietiakiai.end(), comparePagalGalutini);
+    rusiuotiPagalPasirinkima(k.vargsiukai);
+    rusiuotiPagalPasirinkima(k.kietiakiai);
+
     irasytiIFaila(k.vargsiukai, "vargsiukai.txt");
     irasytiIFaila(k.kietiakiai, "kietiakiai.txt");
+
     cout << "Vargsiukai (< 5.0): " << k.vargsiukai.size() << "\n";
     cout << "Kietiakiai (>= 5.0): " << k.kietiakiai.size() << "\n";
     cout << "Rezultatai irasyti i vargsiukai.txt ir kietiakiai.txt\n";
