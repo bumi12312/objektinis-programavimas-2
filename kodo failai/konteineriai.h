@@ -17,15 +17,11 @@ template <typename C>
 bool skaitytiKonteineri(const std::string &failoPav, C &s) {
     std::ifstream failas(failoPav);
     if (!failas.is_open()) return false;
-    std::string eilute;
-    std::getline(failas, eilute);
-    while (std::getline(failas, eilute)) {
-        if (eilute.empty()) continue;
-        std::istringstream iss(eilute);
-        Studentas stud;
-        if (stud.readStudent(iss)) {
-            s.push_back(std::move(stud));
-        }
+    std::string antraste;
+    std::getline(failas, antraste);
+    Studentas stud;
+    while (failas >> stud) {
+        s.push_back(std::move(stud));
     }
     return true;
 }
@@ -48,12 +44,11 @@ inline void rusiuotiKonteineri(C &c) {
 template <typename C>
 void rasytiKonteineri(const C &v, const std::string &pavadinimas) {
     std::ofstream out(pavadinimas);
-    out << std::fixed << std::setprecision(2);
+    dabartinisIsvedimoRezimas() = IsvedimoRezimas::Vidurkis;
     out << std::left << std::setw(20) << "Vardas" << std::setw(20) << "Pavarde"
         << "Galutinis (Vid.)\n";
     for (const auto &stud : v) {
-        out << std::left << std::setw(20) << stud.vardas() << std::setw(20) << stud.pavarde()
-            << stud.galutinisVid() << "\n";
+        out << stud << "\n";
     }
 }
 
@@ -65,31 +60,12 @@ void ivestiRankiniuSuAdresais(C &s) {
     cin >> studSk;
     cin.ignore();
     for (int i = 0; i < studSk; i++) {
-        string vardas, pavarde;
-        vector<double> nd;
-        double egz;
+        Studentas stud;
         cout << "\n" << (i + 1) << "-as studentas\n";
-        cout << "Vardas: ";
-        cin >> vardas;
-        cout << "Pavarde: ";
-        cin >> pavarde;
-        cin.ignore();
-        cout << "Namu darbu balai (palikti tuscia, kad baigti):\n";
-        while (true) {
-            string eilute;
-            getline(cin, eilute);
-            if (eilute.empty()) break;
-            try {
-                nd.push_back(stod(eilute));
-            } catch (const exception &) {
-                cout << "Neteisinga reiksme, bandykite dar karta.\n";
-            }
+        if (cin >> stud) {
+            s.push_back(std::move(stud));
+            cout << "Objekto adresas atmintyje: " << static_cast<const void *>(&s.back()) << "\n";
         }
-        cout << "Egzamino rezultatas: ";
-        cin >> egz;
-        cin.ignore();
-        s.emplace_back(std::move(vardas), std::move(pavarde), std::move(nd), egz);
-        cout << "Objekto adresas atmintyje: " << static_cast<const void *>(&s.back()) << "\n";
     }
 }
 
