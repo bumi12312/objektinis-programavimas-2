@@ -181,40 +181,62 @@ void rankinisSuAdresais() {
 }
 
 void demonstruotiRuleOfThreeIrIO() {
-    cout << "\n=== RULE OF THREE IR PERDENGTU I/O OPERATORIU DEMONSTRACIJA ===\n\n";
+    const string linija = "+------------------------------------+--------------------------------------------------------------------+";
+    const string pilnaLinija = "+---------------------------------------------------------------------------------------------------------+";
+
+    auto eilute = [](const string& veiksmas, const Studentas& s) {
+        cout << "| " << left << setw(34) << veiksmas << " | " << s << " |\n";
+    };
+
+    cout << "\n" << pilnaLinija << "\n";
+    cout << "| " << left << setw(103) << "RULE OF THREE IR PERDENGTU I/O OPERATORIU DEMONSTRACIJA (operator>> / operator<<)" << " |\n";
+    cout << linija << "\n";
+    cout << "| " << left << setw(34) << "Veiksmas / Testuojamas metodas"
+         << " | " << left << setw(16) << "Vardas"
+         << setw(16) << "Pavarde"
+         << setw(18) << "Galutinis (Vid.)"
+         << setw(16) << "Galutinis (Med.)" << " |\n";
+    cout << linija << "\n";
+
+    dabartinisIsvedimoRezimas() = IsvedimoRezimas::Abu;
 
     istringstream iss("Jonas Jonaitis 8 9 7 10 6 9");
     Studentas s1;
     iss >> s1;
-
-    dabartinisIsvedimoRezimas() = IsvedimoRezimas::Abu;
-    cout << "1. Nuskaitytas objektas s1 (operator>>):   " << s1 << "\n";
+    eilute("1. operator>> (ivestis is srauto)", s1);
 
     Studentas s2(s1);
     s2.setVardas("Petras");
-    cout << "2. Kopijavimo konstruktorius s2(s1) + setVardas(\"Petras\"):\n";
-    cout << "   s1 (liko nepakeistas): " << s1 << "\n";
-    cout << "   s2 (gilioji kopija):   " << s2 << "\n";
+    eilute("2a. Kopijavimo konstr. s2(s1)", s2);
+    eilute("2b. Originalas s1 (nepakites)", s1);
 
     Studentas s3;
     s3 = s1;
     s3 = s3;
     s3.setPavarde("Kazlauskas");
-    cout << "3. Kopijavimo priskyrimas s3 = s1 + setPavarde(\"Kazlauskas\"):\n";
-    cout << "   s1 (liko nepakeistas): " << s1 << "\n";
-    cout << "   s3 (priskirtas):       " << s3 << "\n";
+    eilute("3a. Priskyrimo op. s3 = s1", s3);
+    eilute("3b. Originalas s1 (nepakites)", s1);
 
-    cout << "4. Destruktoriaus (~Studentas) demonstracija:\n";
     {
         Studentas laikinas("Laikinas", "Studentas", {10, 10, 9}, 10);
-        cout << "   Vidiniame bloke sukurtas: " << laikinas << "\n";
+        eilute("4. Laikinas objektas bloke", laikinas);
     }
-    cout << "   Isejus is bloko ~Studentas() atlaisvino laikino objekto isteklius.\n";
+    cout << linija << "\n";
+    cout << "| " << left << setw(103) << "[OK] Destruktorius ~Studentas() sekmingai atlaisvino laikino objekto isteklius isejus is bloko." << " |\n";
+    cout << pilnaLinija << "\n";
 
     dabartinisIsvedimoRezimas() = IsvedimoRezimas::Vidurkis;
     ofstream fout("demo_studentas.txt");
     fout << left << setw(20) << "Vardas" << setw(20) << "Pavarde" << "Galutinis (Vid.)\n";
     fout << s1 << "\n" << s2 << "\n" << s3 << "\n";
     fout.close();
-    cout << "5. Objektai s1, s2, s3 irasyti i faila demo_studentas.txt per operator<<.\n";
+
+    cout << "\nIrasyta i faila \"demo_studentas.txt\" (per operator<<):\n";
+    cout << "+--------------------------------------------------------------------+\n";
+    ifstream fin("demo_studentas.txt");
+    string failoEil;
+    while (getline(fin, failoEil)) {
+        cout << "| " << left << setw(66) << failoEil << " |\n";
+    }
+    cout << "+--------------------------------------------------------------------+\n";
 }
