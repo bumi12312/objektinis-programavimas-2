@@ -218,7 +218,8 @@ std::ostream& operator<<(std::ostream& os, const Studentas& s) {
                 os << s.galutinisMed_;
                 break;
             case IsvedimoRezimas::Abu:
-                os << std::left << std::setw(24) << s.galutinisVid_ << s.galutinisMed_;
+                os << std::left << std::setw(18) << s.galutinisVid_
+                   << std::setw(16) << s.galutinisMed_;
                 break;
             default:
                 os << s.galutinisVid_;
