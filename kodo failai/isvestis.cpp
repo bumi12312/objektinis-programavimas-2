@@ -22,9 +22,9 @@ void rodytiRezultatus(const vector<Studentas> &s, int pasirinkimas) {
         cout << "Galutinis (Med.)";
     } else {
         dabartinisIsvedimoRezimas() = IsvedimoRezimas::Abu;
-        cout << "Galutinis (Vid.) / Galutinis (Med.)";
+        cout << left << setw(18) << "Galutinis (Vid.)" << setw(16) << "Galutinis (Med.)";
     }
-    cout << "\n--------------------------------------------------------\n";
+    cout << "\n------------------------------------------------------------------\n";
     for (const auto &stud : rusiavimas) {
         cout << stud << "\n";
     }
