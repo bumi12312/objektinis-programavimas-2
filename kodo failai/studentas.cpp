@@ -24,16 +24,15 @@ double mediana(std::vector<double> nd) {
 }
 
 Studentas::Studentas()
-    : egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {}
+    : Zmogus(), egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {}
 
 Studentas::Studentas(std::istream& is)
-    : egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {
+    : Zmogus(), egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {
     is >> *this;
 }
 
 Studentas::Studentas(std::string vardas, std::string pavarde, std::vector<double> nd, double egzaminas)
-    : vardas_(std::move(vardas)),
-      pavarde_(std::move(pavarde)),
+    : Zmogus(std::move(vardas), std::move(pavarde)),
       nd_(std::move(nd)),
       egzaminas_(egzaminas),
       galutinisVid_(0.0),
@@ -42,8 +41,7 @@ Studentas::Studentas(std::string vardas, std::string pavarde, std::vector<double
 }
 
 Studentas::Studentas(const Studentas& other)
-    : vardas_(other.vardas_),
-      pavarde_(other.pavarde_),
+    : Zmogus(other),
       nd_(other.nd_),
       egzaminas_(other.egzaminas_),
       galutinisVid_(other.galutinisVid_),
@@ -51,8 +49,7 @@ Studentas::Studentas(const Studentas& other)
 
 Studentas& Studentas::operator=(const Studentas& other) {
     if (this != &other) {
-        vardas_ = other.vardas_;
-        pavarde_ = other.pavarde_;
+        Zmogus::operator=(other);
         nd_ = other.nd_;
         egzaminas_ = other.egzaminas_;
         galutinisVid_ = other.galutinisVid_;
@@ -66,8 +63,7 @@ Studentas::~Studentas() {
 }
 
 Studentas::Studentas(Studentas&& other) noexcept
-    : vardas_(std::move(other.vardas_)),
-      pavarde_(std::move(other.pavarde_)),
+    : Zmogus(std::move(other)),
       nd_(std::move(other.nd_)),
       egzaminas_(other.egzaminas_),
       galutinisVid_(other.galutinisVid_),
@@ -79,8 +75,7 @@ Studentas::Studentas(Studentas&& other) noexcept
 
 Studentas& Studentas::operator=(Studentas&& other) noexcept {
     if (this != &other) {
-        vardas_ = std::move(other.vardas_);
-        pavarde_ = std::move(other.pavarde_);
+        Zmogus::operator=(std::move(other));
         nd_ = std::move(other.nd_);
         egzaminas_ = other.egzaminas_;
         galutinisVid_ = other.galutinisVid_;
@@ -129,14 +124,6 @@ std::istream& Studentas::readStudent(std::istream& is) {
     return is;
 }
 
-void Studentas::setVardas(const std::string& vardas) {
-    vardas_ = vardas;
-}
-
-void Studentas::setPavarde(const std::string& pavarde) {
-    pavarde_ = pavarde;
-}
-
 void Studentas::setNd(const std::vector<double>& nd) {
     nd_ = nd;
     perskaiciuoti();
@@ -145,6 +132,36 @@ void Studentas::setNd(const std::vector<double>& nd) {
 void Studentas::setEgzaminas(double egzaminas) {
     egzaminas_ = egzaminas;
     perskaiciuoti();
+}
+
+void Studentas::isvesti(std::ostream& os) const {
+    std::ios_base::fmtflags senosVel = os.flags();
+    std::streamsize senasTikslumas = os.precision();
+
+    os << std::fixed << std::setprecision(2);
+    if (&os == &std::cout) {
+        os << std::left << std::setw(16) << vardas_
+           << std::setw(16) << pavarde_;
+        switch (dabartinisIsvedimoRezimas()) {
+            case IsvedimoRezimas::Mediana:
+                os << galutinisMed_;
+                break;
+            case IsvedimoRezimas::Abu:
+                os << std::left << std::setw(18) << galutinisVid_
+                   << std::setw(16) << galutinisMed_;
+                break;
+            default:
+                os << galutinisVid_;
+                break;
+        }
+    } else {
+        os << std::left << std::setw(20) << vardas_
+           << std::setw(20) << pavarde_
+           << galutinisVid_;
+    }
+
+    os.flags(senosVel);
+    os.precision(senasTikslumas);
 }
 
 std::istream& operator>>(std::istream& is, Studentas& s) {
@@ -206,33 +223,7 @@ std::istream& operator>>(std::istream& is, Studentas& s) {
 }
 
 std::ostream& operator<<(std::ostream& os, const Studentas& s) {
-    std::ios_base::fmtflags senosVel = os.flags();
-    std::streamsize senasTikslumas = os.precision();
-
-    os << std::fixed << std::setprecision(2);
-    if (&os == &std::cout) {
-        os << std::left << std::setw(16) << s.vardas_
-           << std::setw(16) << s.pavarde_;
-        switch (dabartinisIsvedimoRezimas()) {
-            case IsvedimoRezimas::Mediana:
-                os << s.galutinisMed_;
-                break;
-            case IsvedimoRezimas::Abu:
-                os << std::left << std::setw(18) << s.galutinisVid_
-                   << std::setw(16) << s.galutinisMed_;
-                break;
-            default:
-                os << s.galutinisVid_;
-                break;
-        }
-    } else {
-        os << std::left << std::setw(20) << s.vardas_
-           << std::setw(20) << s.pavarde_
-           << s.galutinisVid_;
-    }
-
-    os.flags(senosVel);
-    os.precision(senasTikslumas);
+    s.isvesti(os);
     return os;
 }
 
