@@ -48,6 +48,8 @@ Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (v
 - **v0.1** – Pradinė programos versija: rankinis duomenų įvedimas, atsitiktinis pažymių generavimas, galutinio balo skaičiavimas pagal vidurkį ir medianą, rezultatų išvedimas terminale.
 - **v0.2** – Sukurtas studentų failų generatorius. Be to pridėta funkcija kuri suskaido studentus į dvi grupes, pirma - kurių galutinis pažymys >=5, antra - kurių galutinis pažymys <5. Taip pat pridėtas rikiavimas. Programos kodas išskaidytas į modulinius `.h` ir `.cpp` failus.
 - **v0.3** – Patobulinta programos v0.2 versija ir atlikta studentų rūšiavimo bei duomenų suvedimo spartos analizė.
+- **v1.0** – Realizuotos ir ištirtos 3 studentų skirstymo strategijos (`std::vector` ir `std::list`), pritaikyti STL algoritmai (`std::partition`, `std::stable_partition`, `std::remove_copy_if`, `std::list::splice`) bei pridėtas `CMakeLists.txt`.
+- **v1.1** – `struct studentas` pakeistas į pilnavertę `class Studentas` su duomenų inkapsuliacija (`private` nariais), *get'eriais* / *set'eriais*, pilnu *Rule of Five* konstruktorių bei priskyrimo operatorių rinkiniu ir destruktoriumi; atliktas `struct` ir `class` realizacijų palyginimas su `-O1`, `-O2` ir `-O3` optimizavimo vėliavėlėmis.
 
 </details>
 
@@ -268,10 +270,43 @@ Palyginti keturi realizacijos variantai:
 
 </details>
 
----
+<details>
+<summary><b><code>struct</code> (v1.0) ir <code>class</code> (v1.1) palyginimas su optimizavimo flag'ais (<code>-O1</code>, <code>-O2</code>, <code>-O3</code>)</b></summary>
+
+Matavimai atlikti naudojant `std::vector` ir greičiausią 3-iąją dalijimo strategiją (`std::partition` + perkėlimas) su `100 000` ir `1 000 000` įrašų failais (3 bandymų vidurkis):
+
+### Vykdymo greitis (s)
+| Optimizavimas | `struct` 100 000 (s) | `class` 100 000 (s) | `struct` 1 000 000 (s) | `class` 1 000 000 (s) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`-O1`** | 0.00223 | 0.00212 | 0.02268 | 0.02587 |
+| **`-O2`** | 0.00223 | 0.00210 | 0.02423 | 0.02335 |
+| **`-O3`** | 0.00229 | 0.00225 | 0.02353 | 0.02278 |
+
+### Vykdomojo (`.exe`) failo dydis
+| Optimizavimas | `struct` (v1.0) dydis | `class` (v1.1) dydis |
+| :--- | :---: | :---: |
+| **`-O1`** | 3 304 332 B (~3.15 MB) | 3 249 823 B (~3.10 MB) |
+| **`-O2`** | 3 253 790 B (~3.10 MB) | 3 227 784 B (~3.08 MB) |
+| **`-O3`** | 3 463 794 B (~3.30 MB) | 3 362 378 B (~3.21 MB) |
+
+### Class dydžiai (.png)
+
+<img width="970" height="194" alt="image" src="https://github.com/user-attachments/assets/0848a47a-18b8-4c08-8609-34b7e33e24fb" />
+
+### Struct dydžiai (.png)
+
+<img width="1006" height="188" alt="image" src="https://github.com/user-attachments/assets/b1c54811-d36c-49d1-8760-7240888211f9" />
+
+</details>
 
 # Išvados
 
 1. **`std::vector` ir `std::list` palyginimas:** Mažuose failuose (`1 000` įrašų) abiejų konteinerių sparta panaši (`0,017 s` vs `0,016 s`), nes laiką lemia disko I/O operacijos. Nuo `100 000` įrašų `std::vector` tampa ~2 kartus spartesnis (`2,67 s` vs `5,26 s` ties `1 000 000` įrašų), ypač rūšiavimo etape (`0,35 s` vs `1,71 s`), dėl nuoseklaus duomenų išdėstymo atmintyje.
 2. **Skirstymo strategijos:** **1 strategija** veikia tiesiniu $O(n)$ laiku, bet sunaudoja dvigubai daugiau atminties (`259,4 MB` vs `129,7 MB` ties `1 000 000` įrašų). **2 strategija** efektyvi tik `std::list` ($O(1)$ trynimas), o `std::vector` dėl elementų perstūmimo ($O(n^2)$) ties `100 000` įrašų užtrunka net `18,66 s`. **3 strategija** yra optimaliausia: taupo pusę atminties ir veikia greičiausiai (`0,086 s` vektoriui ir `0,068 s` sąrašui ties `10 000 000` įrašų).
 3. **STL algoritmai (`std::vector`):** Greičiausias yra **`std::partition`** (`0,086 s` ties `10 000 000` įrašų), nes pergrupuoja elementus vienu praėjimu vietoje. **`std::stable_partition`** veikia ~3 kartus lėčiau (`0,263 s`) dėl pradinės tvarkos išlaikymo, o dvigubo praėjimo algoritmai (`copy_if + remove_if`, `remove_copy_if`) yra lėčiausi (`0,307 s` – `0,495 s`).
+
+# Išvados (v1.1)
+
+1. **`struct` ir `class` spartos ir dydžio palyginimas:** Perėjimas prie `class Studentas` nesumažino programos spartos – su `-O2` ir `-O3` klasės versija veikė netgi šiek tiek greičiau (`0,02278 s` vs `0,02353 s` ties `1 000 000` įrašų su `-O3`), nes `noexcept` perkėlimo (*move*) konstruktorius ir *inline* metodai leidžia išvengti nereikalingo duomenų kopijavimo. Be to, `class` versijos `.exe` failai visuose lygiuose buvo ~26–101 KB mažesni, nes pasikartojanti įvesties ir skaičiavimų logika perkelta į atskirus klasės metodus `studentas.cpp` faile.
+2. **Kompiliatoriaus optimizavimo lygių (`-O1`, `-O2`, `-O3`) įtaka:** Visi trys lygiai užtikrina labai aukštą ir panašią spartą (`~0,023–0,026 s` ties `1 000 000` įrašų). `-O3` papildomai išskleidžia funkcijas (*inlining*) ir vektorizuoja ciklus, todėl sugeneruoja didžiausią `.exe` failą (`3,21 MB` / `3,30 MB`), o `-O2` sukuria mažiausią vykdomąjį failą (`3,08 MB` / `3,10 MB`) ir išlaiko geriausią balansą tarp greičio bei dydžio.
+Paskutiniai žingsniai prieš v1.1 atsiskaitymą
