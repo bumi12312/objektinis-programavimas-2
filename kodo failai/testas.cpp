@@ -189,7 +189,12 @@ void demonstruotiRuleOfThreeIrIO() {
     };
 
     cout << "\n" << pilnaLinija << "\n";
-    cout << "| " << left << setw(103) << "RULE OF THREE IR PERDENGTU I/O OPERATORIU DEMONSTRACIJA (operator>> / operator<<)" << " |\n";
+    cout << "| " << left << setw(103) << "ABSTRAKCIOS KLASES ZMOGUS, PAVELDEJIMO IR RULE OF THREE DEMONSTRACIJA (v1.5)" << " |\n";
+    cout << pilnaLinija << "\n";
+    cout << "| " << left << setw(103)
+         << (string("1. std::is_abstract<Zmogus>: ") + (std::is_abstract<Zmogus>::value ? "TAIP (objektu kurti negalima)" : "NE") +
+             " | std::is_base_of<Zmogus, Studentas>: " + (std::is_base_of<Zmogus, Studentas>::value ? "TAIP" : "NE"))
+         << " |\n";
     cout << linija << "\n";
     cout << "| " << left << setw(34) << "Veiksmas / Testuojamas metodas"
          << " | " << left << setw(16) << "Vardas"
@@ -203,26 +208,31 @@ void demonstruotiRuleOfThreeIrIO() {
     istringstream iss("Jonas Jonaitis 8 9 7 10 6 9");
     Studentas s1;
     iss >> s1;
-    eilute("1. operator>> (ivestis is srauto)", s1);
+    eilute("2. operator>> (ivestis is srauto)", s1);
+
+    const Zmogus* zmogausPtr = &s1;
+    cout << "| " << left << setw(34) << "3. Polimorfizmas (Zmogus* -> isv)" << " | ";
+    zmogausPtr->isvesti(cout);
+    cout << " |\n";
 
     Studentas s2(s1);
     s2.setVardas("Petras");
-    eilute("2a. Kopijavimo konstr. s2(s1)", s2);
-    eilute("2b. Originalas s1 (nepakites)", s1);
+    eilute("4a. Kopijavimo konstr. s2(s1)", s2);
+    eilute("4b. Originalas s1 (nepakites)", s1);
 
     Studentas s3;
     s3 = s1;
     s3 = s3;
     s3.setPavarde("Kazlauskas");
-    eilute("3a. Priskyrimo op. s3 = s1", s3);
-    eilute("3b. Originalas s1 (nepakites)", s1);
+    eilute("5a. Priskyrimo op. s3 = s1", s3);
+    eilute("5b. Originalas s1 (nepakites)", s1);
 
     {
         Studentas laikinas("Laikinas", "Studentas", {10, 10, 9}, 10);
-        eilute("4. Laikinas objektas bloke", laikinas);
+        eilute("6. Laikinas objektas bloke", laikinas);
     }
     cout << linija << "\n";
-    cout << "| " << left << setw(103) << "[OK] Destruktorius ~Studentas() sekmingai atlaisvino laikino objekto isteklius isejus is bloko." << " |\n";
+    cout << "| " << left << setw(103) << "[OK] Destruktorius ~Studentas() ir virtualus ~Zmogus() sekmingai atlaisvino isteklius." << " |\n";
     cout << pilnaLinija << "\n";
 
     dabartinisIsvedimoRezimas() = IsvedimoRezimas::Vidurkis;
