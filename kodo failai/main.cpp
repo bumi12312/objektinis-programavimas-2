@@ -31,7 +31,7 @@ int main()
         cout << "8 - Konteineriu testavimas (vector vs list)\n";
         cout << "9 - Rankinis ivedimas su adresais (vector arba list)\n";
         cout << "10 - Dalijimo strategiju palyginimas\n";
-        cout << "11 - Rule of Three ir I/O operatoriu demonstracija\n";
+        cout << "11 - Abstrakcios klases Zmogus ir Rule of Three demonstracija\n";
         cout << "0 - Baigti darba\n";
         cout << "Pasirinkimas: ";
         cin >> pasirink;
