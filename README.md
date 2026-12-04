@@ -46,10 +46,11 @@ Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (v
 <summary><b>Versijų istorija (Releases)</b></summary>
 
 - **v0.1** – Pradinė programos versija: rankinis duomenų įvedimas, atsitiktinis pažymių generavimas, galutinio balo skaičiavimas pagal vidurkį ir medianą, rezultatų išvedimas terminale.
-- **v0.2** – Sukurtas studentų failų generatorius. Be to pridėta funkcija kuri suskaido studentus į dvi grupes, pirma - kurių galutinis pažymys >=5, antra - kurių galutinis pažymys <5. Taip pat pridėtas rikiavimas. Programos kodas išskaidytas į modulinius `.h` ir `.cpp` failus.
-- **v0.3** – Patobulinta programos v0.2 versija ir atlikta studentų rūšiavimo bei duomenų suvedimo spartos analizė.
-- **v1.0** – Realizuotos ir ištirtos 3 studentų skirstymo strategijos (`std::vector` ir `std::list`), pritaikyti STL algoritmai (`std::partition`, `std::stable_partition`, `std::remove_copy_if`, `std::list::splice`) bei pridėtas `CMakeLists.txt`.
-- **v1.1** – `struct studentas` pakeistas į pilnavertę `class Studentas` su duomenų inkapsuliacija (`private` nariais), *get'eriais* / *set'eriais*, pilnu *Rule of Five* konstruktorių bei priskyrimo operatorių rinkiniu ir destruktoriumi; atliktas `struct` ir `class` realizacijų palyginimas su `-O1`, `-O2` ir `-O3` optimizavimo vėliavėlėmis.
+- **v0.2** – Sukurtas studentų failų generatorius, studentų skaidymas į dvi grupes (`>= 5.0` ir `< 5.0`), rikiavimas ir modulinė failų struktūra.
+- **v0.3** – Pridėtas `std::list` konteinerio palaikymas ir detali spartos bei adresų atmintyje analizė.
+- **v1.0** – Realizuotos ir ištirtos 3 studentų skirstymo strategijos bei STL algoritmai (`std::partition`, `std::list::splice`), pridėtas `CMakeLists.txt`.
+- **v1.1** – `struct studentas` pakeistas į `class Studentas` su inkapsuliacija ir *Rule of Five*, atliktas `struct` ir `class` palyginimas su `-O1`, `-O2`, `-O3`.
+- **v1.2** – Realizuoti ir pademonstruoti *Rule of Three* metodai (`Studentas(const Studentas&)`, `operator=`, `~Studentas()`) bei perdengti įvesties (`operator>>`), išvesties (`operator<<`) ir palyginimo (`==`, `!=`, `<`) operatoriai.
 
 </details>
 
@@ -296,6 +297,29 @@ Matavimai atlikti naudojant `std::vector` ir greičiausią 3-iąją dalijimo str
 ### Struct dydžiai (.png)
 
 <img width="1006" height="188" alt="image" src="https://github.com/user-attachments/assets/b1c54811-d36c-49d1-8760-7240888211f9" />
+
+</details>
+
+<details>
+<summary><b>`Studentas` klasės *Rule of Three* ir perdengtų operatorių paaiškinimas (v1.2)</b></summary>
+
+### Trijų metodų taisyklė (*Rule of Three*)
+Klasėje `Studentas` pilnai realizuoti visi trys specialieji gyvavimo ciklo metodai (papildyti perkėlimo konstruktoriumi ir priskyrimo operatoriumi):
+* **Kopijavimo konstruktorius (`Studentas(const Studentas& other)`):** sukuria nepriklausomą objekto kopiją (nukopijuoja `vardas_`, `pavarde_`, `nd_` vektorių ir galutinius balus), todėl pakeitus kopiją originalas lieka nepakitęs.
+* **Kopijavimo priskyrimo operatorius (`Studentas& operator=(const Studentas& other)`):** saugiai perrašo egzistuojančio objekto laukus (`if (this != &other)` apsauga nuo savipriskyros) ir grąžina `*this`.
+* **Destruktorius (`~Studentas()`):** išvalo pažymių vektorių (`nd_.clear()`) ir atlaisvina objekto valdomus išteklius jam baigus gyvavimo ciklą.
+
+### Perdengti įvesties (`operator>>`) ir išvesties (`operator<<`) operatoriai
+
+| Operacija | Kaip realizuota ir naudojama |
+| :--- | :--- |
+| **Įvestis rankiniu būdu** (`std::cin >> stud`) | Kai `operator>>` kviečiamas su `std::cin`, operatorius interaktyviai paprašo įvesti vardą, pavardę, namų darbų pažymius (iki tuščios eilutės) ir egzamino balą, patikrina įvesties korektiškumą ir apskaičiuoja galutinius balus. |
+| **Įvestis automatiniu būdu** | Generuojant atsitiktinius duomenis (`generuotiAtsitiktinai`), atsitiktinai parinkti pažymiai perduodami parametrizuotam konstruktoriui `Studentas(vardas, pavarde, nd, egz)`, o sukurtas įrašas išvedamas per `std::cout << stud`. |
+| **Įvestis iš failo** (`failas >> stud`) | Kai `operator>>` kviečiamas su `std::ifstream` arba `std::istringstream`, jis nuskaito vieną netuščią failo eilutę, atskiria vardą, pavardę, namų darbų pažymius bei paskutinį skaičių (egzaminą) ir užpildo `Studentas` objektą. |
+| **Išvestis į ekraną** (`std::cout << stud`) | Kai `operator<<` kviečiamas su `std::cout`, išvestis lygiuojama lentelės stulpeliais (`setw(16)`) ir spausdinamas vidurkis, mediana arba abu rezultatai (pagal pasirinktą `IsvedimoRezimas`), išsaugant pradines srauto vėliavėles. |
+| **Išvestis į failą** (`out << stud`) | Kai `operator<<` kviečiamas su `std::ofstream`, objektas išvedamas stulpeliais (`setw(20)`) kartu su galutiniu balu į `vargsiukai.txt` arba `kietiakiai.txt` failus. |
+
+### Veikimo demonstracija
 
 </details>
 
