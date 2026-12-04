@@ -339,4 +339,8 @@ Klasėje `Studentas` pilnai realizuoti visi trys specialieji gyvavimo ciklo meto
 
 1. **`struct` ir `class` spartos ir dydžio palyginimas:** Perėjimas prie `class Studentas` nesumažino programos spartos – su `-O2` ir `-O3` klasės versija veikė netgi šiek tiek greičiau (`0,02278 s` vs `0,02353 s` ties `1 000 000` įrašų su `-O3`), nes `noexcept` perkėlimo (*move*) konstruktorius ir *inline* metodai leidžia išvengti nereikalingo duomenų kopijavimo. Be to, `class` versijos `.exe` failai visuose lygiuose buvo ~26–101 KB mažesni, nes pasikartojanti įvesties ir skaičiavimų logika perkelta į atskirus klasės metodus `studentas.cpp` faile.
 2. **Kompiliatoriaus optimizavimo lygių (`-O1`, `-O2`, `-O3`) įtaka:** Visi trys lygiai užtikrina labai aukštą ir panašią spartą (`~0,023–0,026 s` ties `1 000 000` įrašų). `-O3` papildomai išskleidžia funkcijas (*inlining*) ir vektorizuoja ciklus, todėl sugeneruoja didžiausią `.exe` failą (`3,21 MB` / `3,30 MB`), o `-O2` sukuria mažiausią vykdomąjį failą (`3,08 MB` / `3,10 MB`) ir išlaiko geriausią balansą tarp greičio bei dydžio.
-Paskutiniai žingsniai prieš v1.1 atsiskaitymą
+
+# Išvados (v1.2)
+
+1. ***Rule of Three* ir *Rule of Five* suderinamumas:** Realizavus kopijavimo konstruktorių, kopijavimo priskyrimo operatorių ir destruktorių kartu su `noexcept` perkėlimo (*move*) metodais, `Studentas` objektai saugiai kopijuojami be atminties nutekėjimo, o perkėlimo operacijos išlaiko maksimalią `v1.1` spartą.
+2. **Perdengtų `>>` ir `<<` operatorių nauda:** SRAUTO tipo tikrinimas (`&is == &std::cin` ir `&os == &std::cout`) leidžia vienu ir tuo pačiu interfeisu patogiai skaityti bei išvesti `Studentas` objektus tiek terminale, tiek failuose, o išsaugotos srauto formato vėliavėlės apsaugo išorinį kodą nuo netikėtų formatavimo pasikeitimų.
