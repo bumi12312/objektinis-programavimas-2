@@ -3,5 +3,6 @@
 
 void testuotiKonteinerius();
 void rankinisSuAdresais();
+void demonstruotiRuleOfThreeIrIO();
 
 #endif
