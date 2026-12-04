@@ -1,4 +1,4 @@
-# 1-oji užduotis (C++)
+# 1-oji ir 2-oji užduotys (C++)
 
 Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (vidurkį arba medianą) ir egzamino rezultatus, duomenims surūšiuoti, suskirstyti į dvi kategorijas (`< 5.0` ir `>= 5.0`) bei `std::vector` ir `std::list` konteinerių ir skirstymo strategijų spartai tirti.
 
@@ -329,7 +329,7 @@ Klasėje `Studentas` realizuoti visi trys specialieji gyvavimo ciklo metodai:
 </details>
 
 <details>
-<Summary><b>Bazinė abstrakti klasė <code>Zmogus</code> ir išvestinė klasė <code>Studentas</code> (v1.5)</b></Summary>
+<summary><b>Bazinė abstrakti klasė <code>Zmogus</code> ir išvestinė klasė <code>Studentas</code> (v1.5)</b></summary>
 
 ### Klasės hierarchija ir architektūra
 
