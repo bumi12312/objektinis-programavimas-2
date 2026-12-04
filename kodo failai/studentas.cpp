@@ -1,49 +1,85 @@
 #include "studentas.h"
 #include <algorithm>
-#include <sstream>
+#include <numeric>
+#include <utility>
 
-using namespace std;
-
-double vidurkis(const vector<int>& nd) {
+double vidurkis(std::vector<double> nd) {
     if (nd.empty()) return 0.0;
-    int sum = 0;
-    for (int balas : nd) {
-        sum += balas;
-    }
-    return (double)sum / nd.size();
+    double suma = std::accumulate(nd.begin(), nd.end(), 0.0);
+    return suma / nd.size();
 }
 
-double mediana(vector<int> nd) {
+double mediana(std::vector<double> nd) {
     if (nd.empty()) return 0.0;
-    sort(nd.begin(), nd.end());
-    int n = nd.size();
+    std::sort(nd.begin(), nd.end());
+    size_t n = nd.size();
     if (n % 2 == 1) {
         return nd[n / 2];
     }
     return (nd[n / 2 - 1] + nd[n / 2]) / 2.0;
 }
 
-Studentas::Studentas(istream& is) : egz_(0), galutinisVid_(0.0), galutinisMed_(0.0) {
+Studentas::Studentas()
+    : egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {}
+
+Studentas::Studentas(std::istream& is)
+    : egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {
     readStudent(is);
 }
 
-Studentas::Studentas(const Studentas& kitas) {
-    vardas_ = kitas.vardas_;
-    pavarde_ = kitas.pavarde_;
-    nd_ = kitas.nd_;
-    egz_ = kitas.egz_;
-    galutinisVid_ = kitas.galutinisVid_;
-    galutinisMed_ = kitas.galutinisMed_;
+Studentas::Studentas(std::string vardas, std::string pavarde, std::vector<double> nd, double egzaminas)
+    : vardas_(std::move(vardas)),
+      pavarde_(std::move(pavarde)),
+      nd_(std::move(nd)),
+      egzaminas_(egzaminas),
+      galutinisVid_(0.0),
+      galutinisMed_(0.0) {
+    perskaiciuoti();
 }
 
-Studentas& Studentas::operator=(const Studentas& kitas) {
-    if (this != &kitas) {
-        vardas_ = kitas.vardas_;
-        pavarde_ = kitas.pavarde_;
-        nd_ = kitas.nd_;
-        egz_ = kitas.egz_;
-        galutinisVid_ = kitas.galutinisVid_;
-        galutinisMed_ = kitas.galutinisMed_;
+Studentas::Studentas(const Studentas& other)
+    : vardas_(other.vardas_),
+      pavarde_(other.pavarde_),
+      nd_(other.nd_),
+      egzaminas_(other.egzaminas_),
+      galutinisVid_(other.galutinisVid_),
+      galutinisMed_(other.galutinisMed_) {}
+
+Studentas& Studentas::operator=(const Studentas& other) {
+    if (this != &other) {
+        vardas_ = other.vardas_;
+        pavarde_ = other.pavarde_;
+        nd_ = other.nd_;
+        egzaminas_ = other.egzaminas_;
+        galutinisVid_ = other.galutinisVid_;
+        galutinisMed_ = other.galutinisMed_;
+    }
+    return *this;
+}
+
+Studentas::Studentas(Studentas&& other) noexcept
+    : vardas_(std::move(other.vardas_)),
+      pavarde_(std::move(other.pavarde_)),
+      nd_(std::move(other.nd_)),
+      egzaminas_(other.egzaminas_),
+      galutinisVid_(other.galutinisVid_),
+      galutinisMed_(other.galutinisMed_) {
+    other.egzaminas_ = 0.0;
+    other.galutinisVid_ = 0.0;
+    other.galutinisMed_ = 0.0;
+}
+
+Studentas& Studentas::operator=(Studentas&& other) noexcept {
+    if (this != &other) {
+        vardas_ = std::move(other.vardas_);
+        pavarde_ = std::move(other.pavarde_);
+        nd_ = std::move(other.nd_);
+        egzaminas_ = other.egzaminas_;
+        galutinisVid_ = other.galutinisVid_;
+        galutinisMed_ = other.galutinisMed_;
+        other.egzaminas_ = 0.0;
+        other.galutinisVid_ = 0.0;
+        other.galutinisMed_ = 0.0;
     }
     return *this;
 }
@@ -52,52 +88,69 @@ Studentas::~Studentas() {
     nd_.clear();
 }
 
-void Studentas::apskaiciuotiGalutini() {
-    galutinisVid_ = 0.4 * vidurkis(nd_) + 0.6 * egz_;
-    galutinisMed_ = 0.4 * mediana(nd_) + 0.6 * egz_;
+void Studentas::perskaiciuoti() {
+    galutinisVid_ = 0.4 * vidurkis(nd_) + 0.6 * egzaminas_;
+    galutinisMed_ = 0.4 * mediana(nd_) + 0.6 * egzaminas_;
 }
 
-double Studentas::galBalas(double (*krit)(vector<int>)) const {
-    return 0.4 * krit(nd_) + 0.6 * egz_;
+double Studentas::galBalas(double (*skaiciavimoMetodas)(std::vector<double>)) const {
+    return 0.4 * skaiciavimoMetodas(nd_) + 0.6 * egzaminas_;
 }
 
-istream& Studentas::readStudent(istream& is) {
-    vardas_.clear();
-    pavarde_.clear();
+std::istream& Studentas::readStudent(std::istream& is) {
     nd_.clear();
-    egz_ = 0;
+    egzaminas_ = 0.0;
+    galutinisVid_ = 0.0;
+    galutinisMed_ = 0.0;
 
-    string eilute;
-    while (getline(is, eilute)) {
-        if (!eilute.empty() && eilute != "\r") break;
+    if (!(is >> vardas_ >> pavarde_)) {
+        return is;
     }
-    if (eilute.empty()) return is;
 
-    istringstream iss(eilute);
-    iss >> vardas_ >> pavarde_;
-    int balas;
-    while (iss >> balas) {
+    double balas;
+    while (is >> balas) {
         nd_.push_back(balas);
     }
+
     if (!nd_.empty()) {
-        egz_ = nd_.back();
+        egzaminas_ = nd_.back();
         nd_.pop_back();
     }
-    apskaiciuotiGalutini();
+
+    if (is.eof()) {
+        is.clear();
+    }
+
+    perskaiciuoti();
     return is;
 }
-bool compare(const Studentas& a, const Studentas& b) {
-    if (a.pavarde() == b.pavarde()) {
-        return a.vardas() < b.vardas();
-    }
-    return a.pavarde() < b.pavarde();
+
+void Studentas::setVardas(const std::string& vardas) {
+    vardas_ = vardas;
 }
+
+void Studentas::setPavarde(const std::string& pavarde) {
+    pavarde_ = pavarde;
+}
+
+void Studentas::setNd(const std::vector<double>& nd) {
+    nd_ = nd;
+    perskaiciuoti();
+}
+
+void Studentas::setEgzaminas(double egzaminas) {
+    egzaminas_ = egzaminas;
+    perskaiciuoti();
+}
+
+bool compare(const Studentas& a, const Studentas& b) {
+    return a.vardas() < b.vardas();
+}
+
 bool comparePagalPavarde(const Studentas& a, const Studentas& b) {
     return a.pavarde() < b.pavarde();
 }
-bool comparePagalGalutini(const Studentas& a, const Studentas& b) {
-    return a.galutinisVid() < b.galutinisVid();
-}
+
 bool comparePagalEgza(const Studentas& a, const Studentas& b) {
-    return a.egz() < b.egz();
+    return a.egzaminas() < b.egzaminas();
 }
