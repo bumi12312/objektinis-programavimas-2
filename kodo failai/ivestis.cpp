@@ -2,7 +2,6 @@
 #include "timer.h"
 #include <iostream>
 #include <fstream>
-#include <sstream>
 #include <cstdlib>
 #include <cstdint>
 #include <filesystem>
@@ -17,41 +16,22 @@ void ivestiRankiniu(vector<Studentas> &s) {
     cin >> studSk;
     cin.ignore();
     for (int i = 0; i < studSk; i++) {
-        string vardas, pavarde;
-        vector<double> nd;
-        double egz;
+        Studentas stud;
         cout << "\n" << (i + 1) << "-as studentas\n";
-        cout << "Vardas: ";
-        cin >> vardas;
-        cout << "Pavarde: ";
-        cin >> pavarde;
-        cin.ignore();
-        cout << "Namu darbu balai (palikti tuscia, kad baigti):\n";
-        while (true) {
-            string eilute;
-            getline(cin, eilute);
-            if (eilute.empty()) break;
-            nd.push_back(stod(eilute));
+        if (cin >> stud) {
+            s.push_back(std::move(stud));
         }
-        cout << "Egzamino rezultatas: ";
-        cin >> egz;
-        cin.ignore();
-        s.emplace_back(std::move(vardas), std::move(pavarde), std::move(nd), egz);
     }
 }
 
 bool nuskaitytiFaila(const string &failoPav, vector<Studentas> &s) {
     ifstream failas(failoPav);
     if (!failas.is_open()) return false;
-    string eilute;
-    getline(failas, eilute);
-    while (getline(failas, eilute)) {
-        if (eilute.empty()) continue;
-        istringstream iss(eilute);
-        Studentas stud;
-        if (stud.readStudent(iss)) {
-            s.push_back(std::move(stud));
-        }
+    string antraste;
+    getline(failas, antraste);
+    Studentas stud;
+    while (failas >> stud) {
+        s.push_back(std::move(stud));
     }
     failas.close();
     return true;
@@ -115,6 +95,10 @@ void generuotiAtsitiktinai(vector<Studentas> &s) {
         cout << "Sugeneruoti namu darbu balai: ";
         for (double balas : nd) cout << balas << " ";
         cout << "\nSugeneruotas egzamino balas: " << egz << "\n";
-        s.emplace_back(std::move(vardas), std::move(pavarde), std::move(nd), egz);
+
+        Studentas stud(std::move(vardas), std::move(pavarde), std::move(nd), egz);
+        dabartinisIsvedimoRezimas() = IsvedimoRezimas::Abu;
+        cout << "Sukurtas irasas: " << stud << "\n";
+        s.push_back(std::move(stud));
     }
 }
