@@ -1,3 +1,4 @@
+#include <limits>
 #include <iostream>
 #include <vector>
 #include <cstdlib>
@@ -33,6 +34,14 @@ int main()
         cout << "0 - Baigti darba\n";
         cout << "Pasirinkimas: ";
         cin >> pasirink;
+        if (!cin) {
+            if (cin.eof()) break;
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Bandykite dar karta.\n";
+            pasirink = -1;
+            continue;
+                    }
         switch (pasirink) {
             case 1:
                 ivestiRankiniu(s);
