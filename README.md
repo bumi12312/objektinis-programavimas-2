@@ -51,10 +51,9 @@ Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (v
 - **v1.0** – Realizuotos ir ištirtos 3 studentų skirstymo strategijos bei STL algoritmai (`std::partition`, `std::list::splice`), pridėtas `CMakeLists.txt`.
 - **v1.1** – `struct studentas` pakeistas į `class Studentas` su inkapsuliacija ir *Rule of Five*, atliktas `struct` ir `class` palyginimas su `-O1`, `-O2`, `-O3`.
 - **v1.2** – Realizuoti ir pademonstruoti *Rule of Three* metodai (`Studentas(const Studentas&)`, `operator=`, `~Studentas()`) bei perdengti įvesties (`operator>>`), išvesties (`operator<<`) ir palyginimo (`==`, `!=`, `<`) operatoriai.
-
+- **v1.5** – Sukurta abstrakti bazinė klasė `Zmogus` (su grynai virtualia funkcija `isvesti() = 0` ir virtualiu destruktoriumi), iš jos išvesta klasė `Studentas` (`public Zmogus`), išlaikant *Rule of Three* bei visą `v1.2` funkcionalumą.
 </details>
 
----
 
 # Spartos analizė
 
@@ -329,6 +328,27 @@ Klasėje `Studentas` realizuoti visi trys specialieji gyvavimo ciklo metodai:
 
 </details>
 
+<details>
+<Summary><b>Bazinė abstrakti klasė <code>Zmogus</code> ir išvestinė klasė <code>Studentas</code> (v1.5)</b></Summary>
+
+### Klasės hierarchija ir architektūra
+
+| Klasė | Tipas / Paveldėjimas | Laukai | Pagrindiniai metodai |
+| :--- | :--- | :--- | :--- |
+| **`Zmogus`** (`zmogus.h`, `zmogus.cpp`) | Abstrakti bazinė klasė | `protected:` `vardas_`, `pavarde_` | `vardas()`, `pavarde()`, `setVardas()`, `setPavarde()`, `virtual ~Zmogus()`, grynai virtuali `virtual void isvesti(std::ostream& os) const = 0` |
+| **`Studentas`** (`studentas.h`, `studentas.cpp`) | Išvestinė klasė (`class Studentas : public Zmogus`) | `private:` `nd_`, `egzaminas_`, `galutinisVid_`, `galutinisMed_` | *Rule of Three* (`Studentas(const Studentas&)`, `operator=`, `~Studentas() override`), `isvesti() override`, perdengti `operator>>`, `operator<<`, `==`, `!=`, `<` |
+
+### Kodėl negalima sukurti `Zmogus` objekto?
+Klasėje `Zmogus` deklaruota grynai virtuali funkcija `virtual void isvesti(std::ostream& os) const = 0;`, todėl C++ kalboje `Zmogus` tampa **abstrakčia klase**. Bandant tiesiogiai sukurti jos objektą (`Zmogus z;`), kompiliatorius neleidžia sukompiliuoti programos:
+
+<img width="1622" height="100" alt="image" src="https://github.com/user-attachments/assets/7807c883-439c-4601-adfe-110a0b574b6a" />
+
+### Veikimo, paveldėjimo ir *Rule of Three* demonstracija (meniu 11)
+
+<img width="2044" height="626" alt="image" src="https://github.com/user-attachments/assets/214f916d-5d04-4a14-84a7-3dd260d286a0" />
+
+</details>
+
 # Išvados
 
 1. **`std::vector` ir `std::list` palyginimas:** Mažuose failuose (`1 000` įrašų) abiejų konteinerių sparta panaši (`0,017 s` vs `0,016 s`), nes laiką lemia disko I/O operacijos. Nuo `100 000` įrašų `std::vector` tampa ~2 kartus spartesnis (`2,67 s` vs `5,26 s` ties `1 000 000` įrašų), ypač rūšiavimo etape (`0,35 s` vs `1,71 s`), dėl nuoseklaus duomenų išdėstymo atmintyje.
@@ -344,3 +364,8 @@ Klasėje `Studentas` realizuoti visi trys specialieji gyvavimo ciklo metodai:
 
 1. **Trijų metodų taisyklė (*Rule of Three*):** Realizavus kopijavimo konstruktorių, kopijavimo priskyrimo operatorių (su `this != &other` apsauga nuo savipriskyros) ir destruktorių, `Studentas` objektai kopijuojami nepriklausomai – pakeitus kopiją originalus objektas lieka nepakeistas, o baigus darbą ištekliai tvarkingai atlaisvinami.
 2. **Perdengtų `>>` ir `<<` operatorių universalumas:** Srauto tipo tikrinimas (`&is == &std::cin` ir `&os == &std::cout`) leidžia vienu interfeisu patogiai atlikti tiek interaktyvią įvestį ir lentelinį išvedimą terminale, tiek automatinį duomenų skaitymą iš failų bei įrašymą į juos, kartu išsaugant pradines srauto formato vėliavėles.
+
+# Išvados (v1.5)
+
+1. **Abstrakčios klasės `Zmogus` ir paveldėjimo nauda:** Bendrųjų asmens duomenų (`vardas_`, `pavarde_`) iškėlimas į bazinę klasę `Zmogus` leidžia ateityje lengvai kurti kitas išvestines klases (pvz., `Destytojas`), nekartojant tų pačių laukų ir metodų, o grynai virtuali funkcija `isvesti() = 0` užtikrina, kad nebus sukurti nepilni bazinės klasės objektai.
+2. **Suderinamumas su `v1.2` logika ir *Rule of Three*:** Išvestinė klasė `Studentas` korektiškai deleguoja bazinės dalies kopijavimą ir priskyrimą klasei `Zmogus` (`Zmogus(other)`, `Zmogus::operator=(other)`), todėl visos ankstesnės programos funkcijos (rankinė/failinė įvestis, strategijų tyrimai, perdengti I/O operatoriai) veikia be jokių pokyčių.
