@@ -8,6 +8,13 @@
 double vidurkis(std::vector<double> nd);
 double mediana(std::vector<double> nd);
 
+enum class IsvedimoRezimas { Vidurkis = 1, Mediana = 2, Abu = 3 };
+
+inline IsvedimoRezimas& dabartinisIsvedimoRezimas() {
+    static IsvedimoRezimas r = IsvedimoRezimas::Vidurkis;
+    return r;
+}
+
 class Studentas {
 private:
     std::string vardas_;
@@ -20,16 +27,18 @@ private:
     void perskaiciuoti();
 
 public:
+
     Studentas();
     explicit Studentas(std::istream& is);
     Studentas(std::string vardas, std::string pavarde, std::vector<double> nd, double egzaminas);
 
     Studentas(const Studentas& other);
     Studentas& operator=(const Studentas& other);
+    ~Studentas();
+
     Studentas(Studentas&& other) noexcept;
     Studentas& operator=(Studentas&& other) noexcept;
 
-    ~Studentas();
     inline std::string vardas() const { return vardas_; }
     inline std::string pavarde() const { return pavarde_; }
     inline double egzaminas() const { return egzaminas_; }
@@ -44,6 +53,13 @@ public:
     void setPavarde(const std::string& pavarde);
     void setNd(const std::vector<double>& nd);
     void setEgzaminas(double egzaminas);
+
+    friend std::istream& operator>>(std::istream& is, Studentas& s);
+    friend std::ostream& operator<<(std::ostream& os, const Studentas& s);
+
+    bool operator==(const Studentas& other) const;
+    bool operator!=(const Studentas& other) const;
+    bool operator<(const Studentas& other) const;
 };
 
 struct Kategorijos {
