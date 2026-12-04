@@ -1,6 +1,10 @@
 #include "studentas.h"
 #include <algorithm>
+#include <exception>
+#include <iomanip>
+#include <limits>
 #include <numeric>
+#include <sstream>
 #include <utility>
 
 double vidurkis(std::vector<double> nd) {
@@ -24,7 +28,7 @@ Studentas::Studentas()
 
 Studentas::Studentas(std::istream& is)
     : egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {
-    readStudent(is);
+    is >> *this;
 }
 
 Studentas::Studentas(std::string vardas, std::string pavarde, std::vector<double> nd, double egzaminas)
@@ -57,6 +61,10 @@ Studentas& Studentas::operator=(const Studentas& other) {
     return *this;
 }
 
+Studentas::~Studentas() {
+    nd_.clear();
+}
+
 Studentas::Studentas(Studentas&& other) noexcept
     : vardas_(std::move(other.vardas_)),
       pavarde_(std::move(other.pavarde_)),
@@ -82,10 +90,6 @@ Studentas& Studentas::operator=(Studentas&& other) noexcept {
         other.galutinisMed_ = 0.0;
     }
     return *this;
-}
-
-Studentas::~Studentas() {
-    nd_.clear();
 }
 
 void Studentas::perskaiciuoti() {
@@ -141,6 +145,109 @@ void Studentas::setNd(const std::vector<double>& nd) {
 void Studentas::setEgzaminas(double egzaminas) {
     egzaminas_ = egzaminas;
     perskaiciuoti();
+}
+
+std::istream& operator>>(std::istream& is, Studentas& s) {
+    if (&is == &std::cin) {
+        s.nd_.clear();
+        s.egzaminas_ = 0.0;
+        s.galutinisVid_ = 0.0;
+        s.galutinisMed_ = 0.0;
+
+        std::cout << "Vardas: ";
+        if (!(is >> s.vardas_)) return is;
+        std::cout << "Pavarde: ";
+        if (!(is >> s.pavarde_)) return is;
+        is.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        std::cout << "Namu darbu balai (palikti tuscia, kad baigti):\n";
+        while (true) {
+            std::string eilute;
+            if (!std::getline(is, eilute) || eilute.empty()) break;
+            try {
+                s.nd_.push_back(std::stod(eilute));
+            } catch (const std::exception&) {
+                std::cout << "Neteisinga reiksme, bandykite dar karta.\n";
+            }
+        }
+
+        std::cout << "Egzamino rezultatas: ";
+        while (!(is >> s.egzaminas_)) {
+            if (is.eof()) return is;
+            is.clear();
+            is.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Neteisinga reiksme, iveskite skaiciu: ";
+        }
+        is.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        s.perskaiciuoti();
+        return is;
+    }
+
+    std::string eilute;
+    bool rasta = false;
+    while (std::getline(is, eilute)) {
+        if (eilute.find_first_not_of(" \t\r\n") != std::string::npos) {
+            rasta = true;
+            break;
+        }
+    }
+    if (!rasta) {
+        is.setstate(std::ios::failbit);
+        return is;
+    }
+
+    std::istringstream iss(eilute);
+    s.readStudent(iss);
+    if (!iss) {
+        is.setstate(std::ios::failbit);
+    }
+    return is;
+}
+
+std::ostream& operator<<(std::ostream& os, const Studentas& s) {
+    std::ios_base::fmtflags senosVel = os.flags();
+    std::streamsize senasTikslumas = os.precision();
+
+    os << std::fixed << std::setprecision(2);
+    if (&os == &std::cout) {
+        os << std::left << std::setw(16) << s.vardas_
+           << std::setw(16) << s.pavarde_;
+        switch (dabartinisIsvedimoRezimas()) {
+            case IsvedimoRezimas::Mediana:
+                os << s.galutinisMed_;
+                break;
+            case IsvedimoRezimas::Abu:
+                os << std::left << std::setw(24) << s.galutinisVid_ << s.galutinisMed_;
+                break;
+            default:
+                os << s.galutinisVid_;
+                break;
+        }
+    } else {
+        os << std::left << std::setw(20) << s.vardas_
+           << std::setw(20) << s.pavarde_
+           << s.galutinisVid_;
+    }
+
+    os.flags(senosVel);
+    os.precision(senasTikslumas);
+    return os;
+}
+
+bool Studentas::operator==(const Studentas& other) const {
+    return vardas_ == other.vardas_ &&
+           pavarde_ == other.pavarde_ &&
+           egzaminas_ == other.egzaminas_ &&
+           nd_ == other.nd_;
+}
+
+bool Studentas::operator!=(const Studentas& other) const {
+    return !(*this == other);
+}
+
+bool Studentas::operator<(const Studentas& other) const {
+    return galutinisVid_ < other.galutinisVid_;
 }
 
 bool compare(const Studentas& a, const Studentas& b) {
