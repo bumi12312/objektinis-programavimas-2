@@ -150,6 +150,7 @@ void spausdintiPalyginimoLenteles(const vector<Laikai> &vek, const vector<Laikai
     }
 }
 void testuotiKonteinerius() {
+    pasirinktiRusiavima();
     vector<Laikai> vekRez = rinktiKonteinerioLaikus<vector<Studentas>>("std::vector");
     vector<Laikai> listRez = rinktiKonteinerioLaikus<list<Studentas>>("std::list");
 
@@ -157,6 +158,7 @@ void testuotiKonteinerius() {
     spausdintiDetaliaAtaskaita("std::list", listRez);
     spausdintiPalyginimoLenteles(vekRez, listRez);
 }
+
 void rankinisSuAdresais() {
     cout << "Kuri konteineri naudoti? 1 - vector, 2 - list: ";
     int k;
