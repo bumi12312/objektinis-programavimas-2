@@ -3,20 +3,21 @@
 #include <numeric>
 #include <utility>
 
-double vidurkis(std::vector<double> nd) {
+double vidurkis(const std::vector<double>& nd) {
     if (nd.empty()) return 0.0;
     double suma = std::accumulate(nd.begin(), nd.end(), 0.0);
     return suma / nd.size();
 }
 
-double mediana(std::vector<double> nd) {
+double mediana(const std::vector<double>& nd) {
     if (nd.empty()) return 0.0;
-    std::sort(nd.begin(), nd.end());
-    size_t n = nd.size();
+    std::vector<double> v = nd;
+    std::sort(v.begin(), v.end());
+    size_t n = v.size();
     if (n % 2 == 1) {
-        return nd[n / 2];
+        return v[n / 2];
     }
-    return (nd[n / 2 - 1] + nd[n / 2]) / 2.0;
+    return (v[n / 2 - 1] + v[n / 2]) / 2.0;
 }
 
 Studentas::Studentas()
