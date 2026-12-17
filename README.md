@@ -429,9 +429,9 @@ Klasių `Zmogus` ir `Studentas` antraštės (`zmogus.h`, `studentas.h`) aprašyt
 | `classStudentas.html` | Visi `Studentas` metodai, Rule of Three/Five, `>>` / `<<` operatoriai, paveldėjimo diagrama |
 | `studentas_8h.html` | Laisvos funkcijos: `vidurkis`, `mediana`, `compare...` |
 
-![Doxygen pradžios puslapis](nuotraukos/doxygen_pradzia.png)
+<img width="1100" height="800" alt="doxygen_pradzia" src="https://github.com/user-attachments/assets/d0fa3f2e-1710-4a0e-9889-3e4abcd67335" />
 
-![Doxygen – Studentas klasė](nuotraukos/doxygen_studentas.png)
+<img width="1100" height="800" alt="doxygen_studentas" src="https://github.com/user-attachments/assets/603d3144-5f86-4fb7-b3a8-750e384838a7" />
 
 ### Unit testai (GoogleTest)
 
@@ -449,11 +449,11 @@ Testai faile `kodo failai/unit_testai.cpp`; GoogleTest CMake atsisiunčia automa
 | `Palyginimas` | 2 | `operator<`, `comparePagalPavarde()` |
 | **Iš viso** | **25** | **Visi testai praeina** |
 
-![Unit testų rezultatai](nuotraukos/unit_testai.png)
+<img width="720" height="1308" alt="unit_testai" src="https://github.com/user-attachments/assets/1e3af0ab-2eac-4e13-ba85-77df8704e911" />
 
 ### Programos demonstracija (meniu 11)
 
-![Demonstracija](nuotraukos/demonstracija_v2.png)
+<img width="930" height="476" alt="demonstracija_v2" src="https://github.com/user-attachments/assets/04872957-c82b-4e0b-8aeb-dcce767110ca" />
 
 </details>
 
