@@ -1,6 +1,7 @@
 #include "testas.h"
 #include "konteineriai.h"
 #include "timer.h"
+#include "rusiavimas.h"
 #include <iostream>
 #include <iomanip>
 #include <vector>
@@ -9,6 +10,7 @@
 #include <sstream>
 #include <fstream>
 #include <cassert>
+#include <type_traits>
 
 using namespace std;
 
@@ -110,6 +112,7 @@ void spausdintiDetaliaAtaskaita(const string &konteinerioPav, const vector<Laika
 }
 void spausdintiPalyginimoLenteles(const vector<Laikai> &vek, const vector<Laikai> &lst) {
     cout << "  VECTOR IR LIST SPARTOS PALYGINIMAS PAGAL OPERACIJAS\n";
+    cout << "  Rusiavimas: " << rusiavimoPavadinimas(dabartinisRusiavimas()) << "\n";
     cout << fixed << setprecision(5);
     for (int i = 0; i < KIEK_DYDZIU; i++) {
         int n = DYDZIAI[i];
@@ -227,12 +230,40 @@ void demonstruotiRuleOfThreeIrIO() {
     eilute("5a. Priskyrimo op. s3 = s1", s3);
     eilute("5b. Originalas s1 (nepakites)", s1);
 
+    int priesBloka = Studentas::gyvuObjektuSk();
+    int bloke = 0;
     {
         Studentas laikinas("Laikinas", "Studentas", {10, 10, 9}, 10);
+        bloke = Studentas::gyvuObjektuSk();
         eilute("6. Laikinas objektas bloke", laikinas);
     }
+    int poBloko = Studentas::gyvuObjektuSk();
+
+    // Virtualus destruktorius: Studentas sunaikinamas per bazines klases rodykle Zmogus*
+    Zmogus* zp = new Studentas("Dinaminis", "Studentas", {9, 8}, 7);
+    int poNew = Studentas::gyvuObjektuSk();
+    delete zp;
+    int poDelete = Studentas::gyvuObjektuSk();
+
     cout << linija << "\n";
-    cout << "| " << left << setw(103) << "[OK] Destruktorius ~Studentas() ir virtualus ~Zmogus() sekmingai atlaisvino isteklius." << " |\n";
+    cout << "| " << left << setw(103)
+         << ("7. Gyvu Studentas objektu: pries bloka " + to_string(priesBloka) + ", bloke " +
+             to_string(bloke) + ", po bloko " + to_string(poBloko) + ".")
+         << " |\n";
+    cout << "| " << left << setw(103)
+         << (poBloko == priesBloka
+                 ? "   [OK] Isejus is bloko iskviestas ~Studentas() - objektu skaicius sumazejo."
+                 : "   [KLAIDA] Destruktorius neiskviestas!")
+         << " |\n";
+    cout << "| " << left << setw(103)
+         << ("8. Zmogus* zp = new Studentas(...): " + to_string(poNew) + " objektai, po delete zp: " +
+             to_string(poDelete) + ".")
+         << " |\n";
+    cout << "| " << left << setw(103)
+         << (poDelete == poNew - 1
+                 ? "   [OK] Virtualus ~Zmogus() leido per bazines klases rodykle iskviesti ~Studentas()."
+                 : "   [KLAIDA] ~Studentas() neiskviestas per Zmogus*!")
+         << " |\n";
     cout << pilnaLinija << "\n";
 
     dabartinisIsvedimoRezimas() = IsvedimoRezimas::Vidurkis;
