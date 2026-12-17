@@ -85,9 +85,7 @@ Studentas& Studentas::operator=(Studentas&& other) noexcept {
     return *this;
 }
 
-Studentas::~Studentas() {
-    nd_.clear();
-}
+Studentas::~Studentas() {}
 
 void Studentas::perskaiciuoti() {
     galutinisVid_ = 0.4 * vidurkis(nd_) + 0.6 * egzaminas_;
