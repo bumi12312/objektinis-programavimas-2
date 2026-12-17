@@ -1,34 +1,75 @@
-# Studentų pažymių programa – v1.5 (abstrakti klasė `Zmogus` ir išvestinė `Studentas`)
+# Studentų pažymių programa – v2.0 (galutinė versija)
 
 Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (vidurkį arba medianą) ir egzamino rezultatus, duomenims surūšiuoti, suskirstyti į dvi kategorijas (`< 5.0` ir `>= 5.0`) bei `std::vector` ir `std::list` konteinerių ir skirstymo strategijų spartai tirti.
 
 ---
 
 <details>
-<summary><b>Diegimo ir paleidimo instrukcija</b></summary>
+<summary><b>Diegimo instrukcija (CMake, bet kuri OS)</b></summary>
 
-1. **Atsisiųskite projektą:** atsisiųskite `.zip` archyvą iš GitHub ir išarchyvuokite jį į pasirinktą aplanką.
-2. **Įsitikinkite, kad įdiegtas CMake:** terminale patikrinkite versiją komanda `cmake --version`. Jei neįdiegtas, atsisiųskite iš [cmake.org/download](https://cmake.org/download/) (Windows) arba įdiekite per terminalą (`brew install cmake` macOS, `sudo apt-get install cmake` Linux).
-3. **Sukurkite `build` aplanką ir atidarykite jį terminale:** aplanke **"Kodo failai"** įvykdykite:
+**Reikalinga:** C++17 kompiliatorius (GCC / MinGW, Clang arba MSVC), [CMake](https://cmake.org/download/) ≥ 3.14 ir interneto ryšys pirmam sukonfigūravimui (CMake automatiškai atsisiunčia GoogleTest unit testams).
+
+1. **Atsisiųskite projektą:** GitHub puslapyje **Code → Download ZIP** (arba `git clone`) ir išarchyvuokite.
+2. **Patikrinkite CMake:** `cmake --version`. Jei neįdiegtas – [cmake.org/download](https://cmake.org/download/) (Windows), `brew install cmake` (macOS), `sudo apt-get install cmake` (Linux).
+3. **Sukonfigūruokite ir sukompiliuokite** (aplanke **`kodo failai`**):
    ```bash
-   mkdir build && cd build
+   cmake -B build
+   cmake --build build --config Release
    ```
-4. **Sukonfigūruokite projektą:** terminale įveskite:
+   *(Windows su MinGW: `cmake -B build -G "MinGW Makefiles"`. Be unit testų / be interneto: `cmake -B build -DBUILD_TESTS=OFF`.)*
+4. **Sukuriami vykdomieji failai** (`build` arba `build\Release` aplanke):
+
+   | Failas | Paskirtis |
+   | :--- | :--- |
+   | `studentai` | Pagrindinė programa (meniu) |
+   | `studentai_O1`, `studentai_O2`, `studentai_O3` | Ta pati programa su `-O1`, `-O2`, `-O3` optimizavimu |
+   | `palyginimas_O1`, `_O2`, `_O3` | `struct` / `class` spartos matavimas (žr. v1.1 skyrių) |
+   | `unit_testai` | GoogleTest unit testai |
+
+5. **Unit testų paleidimas:**
    ```bash
-   cmake ..
+   cd build
+   ctest            # arba: ./unit_testai
    ```
-   *(Jei Windows sistemoje naudojate MinGW, įveskite: `cmake -G "MinGW Makefiles" ..`)*
-5. **Sukompiliuokite programą:** terminale įveskite:
-   ```bash
-   cmake --build . --config Release
-   ```
-   *(Arba `make` / `mingw32-make`, priklausomai nuo naudojamo kompiliatoriaus.)*
-6. **Paleiskite programą:** `build` (arba `build\Release`) aplanke atsiras vykdomasis failas `studentai.exe` (Linux/macOS – `studentai`). Paleiskite jį paspaudę dukart arba terminale:
-   ```bash
-   .\studentai.exe          # Windows (MinGW)
-   .\Release\studentai.exe  # Windows (MSVC)
-   ./studentai              # Linux / macOS
-   ```
+6. **Dokumentacijos generavimas** (nebūtina – sugeneruota jau įkelta į `docs/html`): repozicijos šakniniame aplanke `doxygen Doxyfile`.
+
+</details>
+
+<details>
+<summary><b>Naudojimosi instrukcija</b></summary>
+
+Paleiskite `studentai` (`studentai.exe`) – atsidarys meniu. Įveskite punkto numerį ir paspauskite Enter.
+
+| Meniu | Ką daro |
+| :---: | :--- |
+| **1** | Studentų duomenų įvedimas ranka (vardas, pavardė, ND pažymiai iki tuščios eilutės, egzaminas) – per `cin >> studentas`. |
+| **2** | Įvedamas vardas ir pavardė, o pažymiai sugeneruojami atsitiktinai. |
+| **3** | Duomenų nuskaitymas iš failo (formatas: `Vardas Pavarde ND1 ... NDn Egz`). |
+| **4** | Rezultatų išvedimas ekrane: galutinis balas pagal vidurkį, medianą arba abu. |
+| **5** | Sugeneruojami 5 testiniai failai `studentai1000.txt` … `studentai10000000.txt` (jei jau yra – galima naudoti esamus). |
+| **6** | Studentų dalijimas į `vargsiukai` (`< 5`) ir `kietiakiai` (`>= 5`) bei įrašymas į failus. |
+| **7** | Spartos analizė su visais sugeneruotais failais (nuskaitymas, dalijimas, rūšiavimas, išvedimas). |
+| **8** | `std::vector` ir `std::list` palyginimas (3 bandymų vidurkis). |
+| **9** | Rankinis įvedimas su objektų adresų atmintyje rodymu. |
+| **10** | Trijų dalijimo strategijų palyginimas (galima pasirinkti failus, pvz. `1 2 3`). |
+| **11** | Abstrakčios klasės `Zmogus`, paveldėjimo ir *Rule of Three* demonstracija. |
+| **0** | Programos pabaiga. |
+
+**Patarimas:** pirmiausia paleiskite **5** (sugeneruoti failus), tada **7**, **8** arba **10**. Testiniai failai sukuriami tame aplanke, iš kurio paleista programa.
+
+</details>
+
+<details>
+<summary><b>Repozicijos struktūra</b></summary>
+
+| Kelias | Turinys |
+| :--- | :--- |
+| `kodo failai/` | Programos išeities kodas (`.h`, `.cpp`) ir `CMakeLists.txt` |
+| `kodo failai/zmogus.h`, `studentas.h` | Klasės `Zmogus` (abstrakti) ir `Studentas` (išvestinė) |
+| `kodo failai/unit_testai.cpp` | GoogleTest unit testai |
+| `docs/html/` | Doxygen sugeneruota HTML dokumentacija (atidaryti `docs/html/index.html`) |
+| `Doxyfile` | Doxygen konfigūracija |
+| `nuotraukos/` | README naudojamos ekrano nuotraukos |
 
 </details>
 
@@ -52,6 +93,7 @@ Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (v
 - **v1.1** – `struct studentas` pakeistas į `class Studentas` su inkapsuliacija ir *Rule of Five*, atliktas `struct` ir `class` palyginimas su `-O1`, `-O2`, `-O3`.
 - **v1.2** – Realizuoti ir pademonstruoti *Rule of Three* metodai (`Studentas(const Studentas&)`, `operator=`, `~Studentas()`) bei perdengti įvesties (`operator>>`), išvesties (`operator<<`) ir palyginimo (`==`, `!=`, `<`) operatoriai.
 - **v1.5** – Sukurta abstrakti bazinė klasė `Zmogus` (su grynai virtualia funkcija `isvesti() = 0` ir virtualiu destruktoriumi), iš jos išvesta klasė `Studentas` (`public Zmogus`), išlaikant *Rule of Three* bei visą `v1.2` funkcionalumą.
+- **v2.0** – Galutinė versija: Doxygen HTML dokumentacija (`docs/html`), 25 GoogleTest unit testai klasėms `Studentas` ir `Zmogus`, CMake diegimas su testais (`ctest`), išsami naudojimosi ir diegimo instrukcija, sutvarkyta repozicija.
 
 </details>
 
@@ -373,6 +415,49 @@ Klasėje `Zmogus` deklaruota grynai virtuali funkcija `virtual void isvesti(std:
 
 </details>
 
+<details>
+<summary><b>Dokumentacija (Doxygen) ir unit testai (v2.0)</b></summary>
+
+### Doxygen dokumentacija
+
+Klasių `Zmogus` ir `Studentas` antraštės (`zmogus.h`, `studentas.h`) aprašytos Doxygen komentarais (`/** @brief ... @param ... @return ... */`). Iš jų sugeneruota HTML dokumentacija įkelta į katalogą **`docs/html`** – atsisiuntus repoziciją, atidarykite `docs/html/index.html` naršyklėje. Iš naujo sugeneruoti: `doxygen Doxyfile` (repozicijos šaknyje).
+
+| Puslapis | Turinys |
+| :--- | :--- |
+| `index.html` | Programos aprašymas |
+| `classZmogus.html` | Abstrakti klasė: laukai, konstruktoriai, virtualus destruktorius, grynai virtuali `isvesti()` |
+| `classStudentas.html` | Visi `Studentas` metodai, Rule of Three/Five, `>>` / `<<` operatoriai, paveldėjimo diagrama |
+| `studentas_8h.html` | Laisvos funkcijos: `vidurkis`, `mediana`, `compare...` |
+
+![Doxygen pradžios puslapis](nuotraukos/doxygen_pradzia.png)
+
+![Doxygen – Studentas klasė](nuotraukos/doxygen_studentas.png)
+
+### Unit testai (GoogleTest)
+
+Testai faile `kodo failai/unit_testai.cpp`; GoogleTest CMake atsisiunčia automatiškai (`FetchContent`). Paleidimas: `ctest` arba `unit_testai` `build` aplanke.
+
+| Testų grupė | Kiek | Ką tikrina |
+| :--- | :---: | :--- |
+| `Skaiciavimai` | 5 | `vidurkis()` ir `mediana()` (lyginis / nelyginis kiekis, tuščias vektorius, pradiniai duomenys nekeičiami) |
+| `Studentas` | 4 | Konstruktoriai, galutinio balo formulė, `galBalas()` su vidurkiu / mediana, `setEgzaminas()` |
+| `Ivestis` | 4 | `operator>>` ir `readStudent()`: eilutės skaitymas, tuščių eilučių praleidimas, `failbit` esant ne skaičiui |
+| `Isvestis` | 1 | `operator<<` išveda vardą, pavardę ir balą |
+| `RuleOfThree` | 4 | Kopijavimo konstruktorius, priskyrimas, savipriskyra, destruktoriaus iškvietimas |
+| `RuleOfFive` | 1 | Perkėlimo konstruktorius |
+| `Zmogus` | 4 | `Zmogus` abstrakti, `Studentas` ją paveldi, virtualus destruktorius per `Zmogus*`, polimorfinis `isvesti()` |
+| `Palyginimas` | 2 | `operator<`, `comparePagalPavarde()` |
+| **Iš viso** | **25** | **Visi testai praeina** |
+
+![Unit testų rezultatai](nuotraukos/unit_testai.png)
+
+### Programos demonstracija (meniu 11)
+
+![Demonstracija](nuotraukos/demonstracija_v2.png)
+
+</details>
+
+
 # Išvados
 
 1. **`std::vector` ir `std::list` palyginimas:** Mažuose failuose (`1 000` įrašų) abiejų konteinerių sparta panaši (`0,017 s` vs `0,016 s`), nes laiką lemia disko I/O operacijos. Nuo `100 000` įrašų `std::vector` tampa ~2 kartus spartesnis (`2,67 s` vs `5,26 s` ties `1 000 000` įrašų), ypač rūšiavimo etape (`0,35 s` vs `1,71 s`), dėl nuoseklaus duomenų išdėstymo atmintyje.
@@ -396,3 +481,10 @@ Klasėje `Zmogus` deklaruota grynai virtuali funkcija `virtual void isvesti(std:
 
 1. **Abstrakčios klasės `Zmogus` ir paveldėjimo nauda:** Bendrųjų asmens duomenų (`vardas_`, `pavarde_`) iškėlimas į bazinę klasę `Zmogus` leidžia ateityje lengvai kurti kitas išvestines klases (pvz., `Destytojas`), nekartojant tų pačių laukų ir metodų, o grynai virtuali funkcija `isvesti() = 0` užtikrina, kad nebus sukurti nepilni bazinės klasės objektai.
 2. **Suderinamumas su `v1.2` logika ir *Rule of Three*:** Išvestinė klasė `Studentas` korektiškai deleguoja bazinės dalies kopijavimą ir priskyrimą klasei `Zmogus` (`Zmogus(other)`, `Zmogus::operator=(other)`), todėl visos ankstesnės programos funkcijos (rankinė/failinė įvestis, strategijų tyrimai, perdengti I/O operatoriai) veikia be jokių pokyčių.
+
+# Išvados (v2.0)
+
+1. **Dokumentacija:** Doxygen komentarai antraštėse leidžia vienoje vietoje (HTML puslapyje) matyti visą klasių interfeisą – kiekvieno metodo paskirtį, parametrus ir grąžinamas reikšmes – neskaitant `.cpp` realizacijos.
+2. **Unit testai:** 25 GoogleTest testai automatiškai patikrina pagrindines klasių savybes (skaičiavimus, įvestį / išvestį, Rule of Three, abstrakčią klasę ir virtualų destruktorių). Pakeitus kodą užtenka paleisti `ctest`, kad būtų matyti, ar niekas nesugedo – tai ir yra *Test Driven Development* principo nauda.
+3. **Diegimas:** visas projektas (programa, spartos matavimai ir testai) sukompiliuojamas dviem CMake komandomis bet kurioje OS.
+
