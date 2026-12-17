@@ -5,8 +5,8 @@
 #include <string>
 #include <vector>
 
-double vidurkis(std::vector<double> nd);
-double mediana(std::vector<double> nd);
+double vidurkis(const std::vector<double>& nd);
+double mediana(const std::vector<double>& nd);
 
 enum class IsvedimoRezimas { Vidurkis = 1, Mediana = 2, Abu = 3 };
 
@@ -26,7 +26,10 @@ private:
 
     void perskaiciuoti();
 
+    static int gyvuObjektu_;
+
 public:
+    static int gyvuObjektuSk() { return gyvuObjektu_; }
 
     Studentas();
     explicit Studentas(std::istream& is);
@@ -39,14 +42,14 @@ public:
     Studentas(Studentas&& other) noexcept;
     Studentas& operator=(Studentas&& other) noexcept;
 
-    inline std::string vardas() const { return vardas_; }
-    inline std::string pavarde() const { return pavarde_; }
+    inline const std::string& vardas() const { return vardas_; }
+    inline const std::string& pavarde() const { return pavarde_; }
     inline double egzaminas() const { return egzaminas_; }
     inline const std::vector<double>& nd() const { return nd_; }
     inline double galutinisVid() const { return galutinisVid_; }
     inline double galutinisMed() const { return galutinisMed_; }
 
-    double galBalas(double (*skaiciavimoMetodas)(std::vector<double>) = mediana) const;
+    double galBalas(double (*skaiciavimoMetodas)(const std::vector<double>&) = mediana) const;
 
     std::istream& readStudent(std::istream& is);
     void setVardas(const std::string& vardas);
