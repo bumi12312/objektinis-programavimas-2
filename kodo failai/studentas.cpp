@@ -94,7 +94,7 @@ void Studentas::perskaiciuoti() {
     galutinisMed_ = 0.4 * mediana(nd_) + 0.6 * egzaminas_;
 }
 
-double Studentas::galBalas(double (*skaiciavimoMetodas)(std::vector<double>)) const {
+double Studentas::galBalas(double (*skaiciavimoMetodas)(const std::vector<double>&)) const {
     return 0.4 * skaiciavimoMetodas(nd_) + 0.6 * egzaminas_;
 }
 
