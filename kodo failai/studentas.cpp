@@ -7,27 +7,33 @@
 #include <sstream>
 #include <utility>
 
-double vidurkis(std::vector<double> nd) {
+double vidurkis(const std::vector<double>& nd) {
     if (nd.empty()) return 0.0;
     double suma = std::accumulate(nd.begin(), nd.end(), 0.0);
     return suma / nd.size();
 }
 
-double mediana(std::vector<double> nd) {
+double mediana(const std::vector<double>& nd) {
     if (nd.empty()) return 0.0;
-    std::sort(nd.begin(), nd.end());
-    size_t n = nd.size();
+    std::vector<double> v = nd; 
+    std::sort(v.begin(), v.end());
+    size_t n = v.size();
     if (n % 2 == 1) {
-        return nd[n / 2];
+        return v[n / 2];
     }
-    return (nd[n / 2 - 1] + nd[n / 2]) / 2.0;
+    return (v[n / 2 - 1] + v[n / 2]) / 2.0;
 }
 
+int Studentas::gyvuObjektu_ = 0;
+
 Studentas::Studentas()
-    : Zmogus(), egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {}
+    : Zmogus(), egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {
+    ++gyvuObjektu_;
+}
 
 Studentas::Studentas(std::istream& is)
     : Zmogus(), egzaminas_(0.0), galutinisVid_(0.0), galutinisMed_(0.0) {
+    ++gyvuObjektu_;
     is >> *this;
 }
 
@@ -37,6 +43,7 @@ Studentas::Studentas(std::string vardas, std::string pavarde, std::vector<double
       egzaminas_(egzaminas),
       galutinisVid_(0.0),
       galutinisMed_(0.0) {
+    ++gyvuObjektu_;
     perskaiciuoti();
 }
 
@@ -45,7 +52,9 @@ Studentas::Studentas(const Studentas& other)
       nd_(other.nd_),
       egzaminas_(other.egzaminas_),
       galutinisVid_(other.galutinisVid_),
-      galutinisMed_(other.galutinisMed_) {}
+      galutinisMed_(other.galutinisMed_) {
+    ++gyvuObjektu_;
+}
 
 Studentas& Studentas::operator=(const Studentas& other) {
     if (this != &other) {
@@ -59,7 +68,7 @@ Studentas& Studentas::operator=(const Studentas& other) {
 }
 
 Studentas::~Studentas() {
-    nd_.clear();
+    --gyvuObjektu_;
 }
 
 Studentas::Studentas(Studentas&& other) noexcept
@@ -68,6 +77,7 @@ Studentas::Studentas(Studentas&& other) noexcept
       egzaminas_(other.egzaminas_),
       galutinisVid_(other.galutinisVid_),
       galutinisMed_(other.galutinisMed_) {
+    ++gyvuObjektu_;
     other.egzaminas_ = 0.0;
     other.galutinisVid_ = 0.0;
     other.galutinisMed_ = 0.0;
@@ -92,7 +102,7 @@ void Studentas::perskaiciuoti() {
     galutinisMed_ = 0.4 * mediana(nd_) + 0.6 * egzaminas_;
 }
 
-double Studentas::galBalas(double (*skaiciavimoMetodas)(std::vector<double>)) const {
+double Studentas::galBalas(double (*skaiciavimoMetodas)(const std::vector<double>&)) const {
     return 0.4 * skaiciavimoMetodas(nd_) + 0.6 * egzaminas_;
 }
 
@@ -253,3 +263,4 @@ bool comparePagalPavarde(const Studentas& a, const Studentas& b) {
 bool comparePagalEgza(const Studentas& a, const Studentas& b) {
     return a.egzaminas() < b.egzaminas();
 }
+
