@@ -192,7 +192,7 @@ void demonstruotiRuleOfThreeIrIO() {
     };
 
     cout << "\n" << pilnaLinija << "\n";
-    cout << "| " << left << setw(103) << "ABSTRAKCIOS KLASES ZMOGUS, PAVELDEJIMO IR RULE OF THREE DEMONSTRACIJA (v1.5)" << " |\n";
+    cout << "| " << left << setw(103) << "ABSTRAKCIOS KLASES ZMOGUS, PAVELDEJIMO IR RULE OF THREE DEMONSTRACIJA" << " |\n";
     cout << pilnaLinija << "\n";
     cout << "| " << left << setw(103)
          << (string("1. std::is_abstract<Zmogus>: ") + (std::is_abstract<Zmogus>::value ? "TAIP (objektu kurti negalima)" : "NE") +
@@ -239,7 +239,6 @@ void demonstruotiRuleOfThreeIrIO() {
     }
     int poBloko = Studentas::gyvuObjektuSk();
 
-    // Virtualus destruktorius: Studentas sunaikinamas per bazines klases rodykle Zmogus*
     Zmogus* zp = new Studentas("Dinaminis", "Studentas", {9, 8}, 7);
     int poNew = Studentas::gyvuObjektuSk();
     delete zp;
