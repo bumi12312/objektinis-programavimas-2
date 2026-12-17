@@ -1,4 +1,4 @@
-# 1-oji užduotis (C++)
+# Studentų pažymių programa – v1.2 (`class Studentas`, Rule of Three, `>>` / `<<` operatoriai)
 
 Programa skirta studentų galutiniams balams apskaičiuoti pagal namų darbų (vidurkį arba medianą) ir egzamino rezultatus, duomenims surūšiuoti, suskirstyti į dvi kategorijas (`< 5.0` ir `>= 5.0`) bei `std::vector` ir `std::list` konteinerių ir skirstymo strategijų spartai tirti.
 
@@ -274,29 +274,50 @@ Palyginti keturi realizacijos variantai:
 <details>
 <summary><b><code>struct</code> (v1.0) ir <code>class</code> (v1.1) palyginimas su optimizavimo flag'ais (<code>-O1</code>, <code>-O2</code>, <code>-O3</code>)</b></summary>
 
-Matavimai atlikti naudojant `std::vector` ir greičiausią 3-iąją dalijimo strategiją (`std::partition` + perkėlimas) su `100 000` ir `1 000 000` įrašų failais (3 bandymų vidurkis):
+**Metodika.** Naudojamas vienas fiksuotas konteineris `std::vector` ir greičiausia dalijimo strategija (`std::partition` + perkėlimas į `vargsiukai`). Matuojama visa darbo eiga: nuskaitymas iš failo → dalijimas → rūšiavimas pagal galutinį balą → išvedimas į du failus. Kiekvienas rezultatas – **5 bandymų vidurkis**. Abi versijos testuotos su tais pačiais `studentai100000.txt` ir `studentai1000000.txt` failais ir ta pačia matavimo programa `palyginimas.cpp` (`v1.0` versijai kompiliuota su `-DSTRUCT_VERSIJA`).
 
-### Vykdymo greitis (s)
-| Optimizavimas | `struct` 100 000 (s) | `class` 100 000 (s) | `struct` 1 000 000 (s) | `class` 1 000 000 (s) |
+Testavimo sistema šiam palyginimui: Intel Xeon @ 2.10 GHz (2 branduoliai), Linux, GCC 13.3, `-std=c++17`.
+
+### Darbo eigos laikai (s), 100 000 įrašų
+| Versija | Flag'as | Nuskaitymas | Dalijimas | Rūšiavimas | Išvedimas | **Viso** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| struct | -O1 | 0.0614 | 0.0032 | 0.0184 | 0.0267 | **0.1097** |
+| struct | -O2 | 0.0768 | 0.0041 | 0.0258 | 0.0366 | **0.1433** |
+| struct | -O3 | 0.0675 | 0.0035 | 0.0178 | 0.0346 | **0.1234** |
+| class | -O1 | 0.1125 | 0.0036 | 0.0209 | 0.0372 | **0.1741** |
+| class | -O2 | 0.1047 | 0.0038 | 0.0219 | 0.0397 | **0.1701** |
+| class | -O3 | 0.1072 | 0.0035 | 0.0195 | 0.0465 | **0.1768** |
+
+### Darbo eigos laikai (s), 1 000 000 įrašų
+| Versija | Flag'as | Nuskaitymas | Dalijimas | Rūšiavimas | Išvedimas | **Viso** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| struct | -O1 | 0.7560 | 0.0360 | 0.2612 | 0.2735 | **1.3267** |
+| struct | -O2 | 0.7366 | 0.0347 | 0.2922 | 0.2941 | **1.3577** |
+| struct | -O3 | 0.6789 | 0.0374 | 0.2517 | 0.2743 | **1.2423** |
+| class | -O1 | 1.2660 | 0.0397 | 0.3030 | 0.2999 | **1.9086** |
+| class | -O2 | 1.2716 | 0.0420 | 0.2747 | 0.2916 | **1.8800** |
+| class | -O3 | 1.2902 | 0.0396 | 0.2954 | 0.3026 | **1.9278** |
+
+### Suvestinė: greitis ir vykdomojo failo dydis
+| Versija | Flag'as | 100 000 (s) | 1 000 000 (s) | Vykdomojo failo (`studentai`) dydis |
 | :--- | :---: | :---: | :---: | :---: |
-| **`-O1`** | 0.00223 | 0.00212 | 0.02268 | 0.02587 |
-| **`-O2`** | 0.00223 | 0.00210 | 0.02423 | 0.02335 |
-| **`-O3`** | 0.00229 | 0.00225 | 0.02353 | 0.02278 |
+| struct | -O1 | 0.1097 | 1.3267 | 207 024 B (~202 KB) |
+| struct | -O2 | 0.1433 | 1.3577 | 193 016 B (~188 KB) |
+| struct | -O3 | 0.1234 | 1.2423 | 260 488 B (~254 KB) |
+| class | -O1 | 0.1741 | 1.9086 | 196 424 B (~192 KB) |
+| class | -O2 | 0.1701 | 1.8800 | 212 184 B (~207 KB) |
+| class | -O3 | 0.1768 | 1.9278 | 236 024 B (~230 KB) |
 
-### Vykdomojo (`.exe`) failo dydis
-| Optimizavimas | `struct` (v1.0) dydis | `class` (v1.1) dydis |
-| :--- | :---: | :---: |
-| **`-O1`** | 3 304 332 B (~3.15 MB) | 3 249 823 B (~3.10 MB) |
-| **`-O2`** | 3 253 790 B (~3.10 MB) | 3 227 784 B (~3.08 MB) |
-| **`-O3`** | 3 463 794 B (~3.30 MB) | 3 362 378 B (~3.21 MB) |
+### Windows (MinGW) matavimas
+Ta pati `class` versija su `-O1` Windows/MinGW sistemoje (Intel Core Ultra 7 258V):
 
-### Class dydžiai (.png)
+| Failas | Nuskaitymas | Dalijimas | Rūšiavimas | Išvedimas | **Viso** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| 100 000 | 1.5991 | 0.0030 | 0.0172 | 0.0776 | **1.6970** |
+| 1 000 000 | 17.8954 | 0.0359 | 0.2345 | 0.9212 | **19.0870** |
 
-<img width="970" height="194" alt="image" src="https://github.com/user-attachments/assets/0848a47a-18b8-4c08-8609-34b7e33e24fb" />
-
-### Struct dydžiai (.png)
-
-<img width="1006" height="188" alt="image" src="https://github.com/user-attachments/assets/b1c54811-d36c-49d1-8760-7240888211f9" />
+### Kaip pakartoti matavimus
+Sukompiliavus projektą su CMake, `build` aplanke atsiranda `palyginimas_O1`, `palyginimas_O2`, `palyginimas_O3`. Į tą patį aplanką įdėjus `studentai100000.txt` ir `studentai1000000.txt` ir paleidus programą, rezultatai išvedami į ekraną ir pridedami į `palyginimo_rezultatai.txt` (`versija;flag;failas;nuskaitymas;dalijimas;rusiavimas;isvedimas;viso`).
 
 </details>
 
@@ -307,7 +328,7 @@ Matavimai atlikti naudojant `std::vector` ir greičiausią 3-iąją dalijimo str
 Klasėje `Studentas` realizuoti visi trys specialieji gyvavimo ciklo metodai:
 * **Kopijavimo konstruktorius (`Studentas(const Studentas& other)`):** sukuria nepriklausomą objekto kopiją (nukopijuoja `vardas_`, `pavarde_`, `nd_` vektorių ir galutinius balus), todėl pakeitus kopiją originalas lieka nepakitęs.
 * **Kopijavimo priskyrimo operatorius (`Studentas& operator=(const Studentas& other)`):** saugiai perrašo egzistuojančio objekto laukus (`if (this != &other)` apsauga nuo savipriskyros) ir grąžina `*this`.
-* **Destruktorius (`~Studentas()`):** išvalo pažymių vektorių (`nd_.clear()`) ir atlaisvina objekto valdomus išteklius jam baigus gyvavimo ciklą.
+* **Destruktorius (`~Studentas()`):** iškviečiamas automatiškai, kai objektas baigia gyvavimo ciklą (pvz., išeina iš bloko `{ }`). Nariai `std::string` ir `std::vector` patys atlaisvina savo atmintį (RAII), todėl destruktorius papildomai tik sumažina statinį gyvų objektų skaitiklį `gyvuObjektu_`. Skaitiklis didinamas kiekviename konstruktoriuje, o demonstracijoje parodoma, kad išėjus iš bloko jis sumažėja – tai įrodo, jog destruktorius tikrai iškviestas.
 
 ### Perdengti įvesties (`operator>>`) ir išvesties (`operator<<`) operatoriai
 
@@ -337,8 +358,11 @@ Klasėje `Studentas` realizuoti visi trys specialieji gyvavimo ciklo metodai:
 
 # Išvados (v1.1)
 
-1. **`struct` ir `class` spartos ir dydžio palyginimas:** Perėjimas prie `class Studentas` nesumažino programos spartos – su `-O2` ir `-O3` klasės versija veikė netgi šiek tiek greičiau (`0,02278 s` vs `0,02353 s` ties `1 000 000` įrašų su `-O3`), nes `noexcept` perkėlimo (*move*) konstruktorius ir *inline* metodai leidžia išvengti nereikalingo duomenų kopijavimo. Be to, `class` versijos `.exe` failai visuose lygiuose buvo ~26–101 KB mažesni, nes pasikartojanti įvesties ir skaičiavimų logika perkelta į atskirus klasės metodus `studentas.cpp` faile.
-2. **Kompiliatoriaus optimizavimo lygių (`-O1`, `-O2`, `-O3`) įtaka:** Visi trys lygiai užtikrina labai aukštą ir panašią spartą (`~0,023–0,026 s` ties `1 000 000` įrašų). `-O3` papildomai išskleidžia funkcijas (*inlining*) ir vektorizuoja ciklus, todėl sugeneruoja didžiausią `.exe` failą (`3,21 MB` / `3,30 MB`), o `-O2` sukuria mažiausią vykdomąjį failą (`3,08 MB` / `3,10 MB`) ir išlaiko geriausią balansą tarp greičio bei dydžio.
+1. **`struct` vs `class` sparta.** `class` versija visa darbo eiga lėtesnė apie 40 % (`1,88 s` vs `1,36 s` ties `1 000 000` įrašų su `-O2`). Beveik visas skirtumas atsiranda **nuskaitymo** etape (`1,27 s` vs `0,74 s`), o dalijimas, rūšiavimas ir išvedimas abiejose versijose trunka beveik vienodai. Priežastis – ne pati klasė, o tai, kad `class Studentas` pažymius saugo ir skaito kaip `double`, o `struct` versija – kaip `int`: atskiru testu nustatyta, kad `1 000 000` eilučių nuskaitymas į `int` trunka `~0,47 s`, į `double` – `~0,91 s`. Pati inkapsuliacija (`private` nariai, `inline` get'eriai) spartos nesumažina, nes kompiliatorius get'erius įterpia tiesiogiai.
+2. **Windows/MinGW ypatumas.** Windows sistemoje su MinGW `double` skaitymas per `istream >> double` yra dar daug lėtesnis (`17,9 s` nuskaitymas ties `1 000 000` įrašų), nes MinGW standartinė biblioteka kiekvienam skaičiui keičia lokalės nustatymus. Sveikųjų skaičių (`int`) skaitymui tai neturi įtakos.
+3. **Get'erių grąžinimo tipas.** Get'eriai `vardas()` ir `pavarde()` grąžina `const std::string&` – jei grąžintų kopiją (`std::string`), kiekvienas palyginimas rūšiuojant pagal vardą/pavardę kurtų naujas eilutes.
+4. **Optimizavimo lygiai (`-O1`, `-O2`, `-O3`).** Šioje programoje skirtumai tarp lygių nedideli (iki ~10 %) ir neviršija matavimų sklaidos, nes daugiausia laiko užima failų skaitymas/rašymas ir srautų (`iostream`) biblioteka, kuri jau sukompiliuota. Greičiausia `struct` versija buvo su `-O3` (`1,24 s`), `class` – su `-O2` (`1,88 s`).
+5. **Vykdomojo failo dydis.** `-O3` sukuria didžiausius failus (`230–254 KB`), nes agresyviau įterpia funkcijas (*inlining*) ir išskleidžia ciklus. `-O1`/`-O2` failai mažesni (`188–207 KB`), todėl **`-O2` yra geriausias greičio ir dydžio balansas**.
 
 # Išvados (v1.2)
 
