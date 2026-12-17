@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-double vidurkis(std::vector<double> nd);
-double mediana(std::vector<double> nd);
+double vidurkis(const std::vector<double>& nd);
+double mediana(const std::vector<double>& nd);
 
 enum class IsvedimoRezimas { Vidurkis = 1, Mediana = 2, Abu = 3 };
 
@@ -25,7 +25,10 @@ private:
 
     void perskaiciuoti();
 
+    static int gyvuObjektu_;
+
 public:
+    static int gyvuObjektuSk() { return gyvuObjektu_; }
     Studentas();
     explicit Studentas(std::istream& is);
     Studentas(std::string vardas, std::string pavarde, std::vector<double> nd, double egzaminas);
@@ -42,7 +45,7 @@ public:
     inline double galutinisVid() const { return galutinisVid_; }
     inline double galutinisMed() const { return galutinisMed_; }
 
-    double galBalas(double (*skaiciavimoMetodas)(std::vector<double>) = mediana) const;
+    double galBalas(double (*skaiciavimoMetodas)(const std::vector<double>&) = mediana) const;
 
     std::istream& readStudent(std::istream& is);
     void setNd(const std::vector<double>& nd);
