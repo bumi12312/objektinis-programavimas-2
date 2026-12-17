@@ -1,5 +1,5 @@
-cmake_minimum_required(VERSION 3.10)
-project(StudentuPazymiai VERSION 1.5 LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.14)
+project(StudentuPazymiai VERSION 2.0 LANGUAGES CXX)
  
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -57,3 +57,25 @@ foreach(LYGIS 1 2 3)
         target_compile_options(palyginimas_O${LYGIS} PRIVATE -O${LYGIS} -Wall)
     endif()
 endforeach()
+
+option(BUILD_TESTS "Kompiliuoti unit testus" ON)
+if(BUILD_TESTS)
+    include(FetchContent)
+    if(POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW)
+    endif()
+    FetchContent_Declare(
+        googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+    )
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(googletest)
+
+    enable_testing()
+    add_executable(unit_testai unit_testai.cpp zmogus.cpp studentas.cpp)
+    target_link_libraries(unit_testai PRIVATE GTest::gtest_main)
+    include(GoogleTest)
+    gtest_discover_tests(unit_testai)
+endif()
+
