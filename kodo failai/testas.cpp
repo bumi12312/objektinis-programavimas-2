@@ -1,6 +1,7 @@
 #include "testas.h"
 #include "konteineriai.h"
 #include "timer.h"
+#include "rusiavimas.h"
 #include <iostream>
 #include <iomanip>
 #include <vector>
@@ -110,6 +111,7 @@ void spausdintiDetaliaAtaskaita(const string &konteinerioPav, const vector<Laika
 }
 void spausdintiPalyginimoLenteles(const vector<Laikai> &vek, const vector<Laikai> &lst) {
     cout << "  VECTOR IR LIST SPARTOS PALYGINIMAS PAGAL OPERACIJAS\n";
+    cout << "  Rusiavimas: " << rusiavimoPavadinimas(dabartinisRusiavimas()) << "\n";
     cout << fixed << setprecision(5);
     for (int i = 0; i < KIEK_DYDZIU; i++) {
         int n = DYDZIAI[i];
@@ -217,12 +219,23 @@ void demonstruotiRuleOfThreeIrIO() {
     eilute("3a. Priskyrimo op. s3 = s1", s3);
     eilute("3b. Originalas s1 (nepakites)", s1);
 
+    int priesBloka = Studentas::gyvuObjektuSk();
+    int bloke = 0;
     {
         Studentas laikinas("Laikinas", "Studentas", {10, 10, 9}, 10);
+        bloke = Studentas::gyvuObjektuSk();
         eilute("4. Laikinas objektas bloke", laikinas);
     }
+    int poBloko = Studentas::gyvuObjektuSk();
     cout << linija << "\n";
-    cout << "| " << left << setw(103) << "[OK] Destruktorius ~Studentas() sekmingai atlaisvino laikino objekto isteklius isejus is bloko." << " |\n";
+    string skaitliukas = "Gyvu Studentas objektu: pries bloka " + to_string(priesBloka) +
+                         ", bloke " + to_string(bloke) + ", po bloko " + to_string(poBloko) + ".";
+    cout << "| " << left << setw(103) << skaitliukas << " |\n";
+    cout << "| " << left << setw(103)
+         << (poBloko == priesBloka
+                 ? "[OK] Isejus is bloko buvo iskviestas destruktorius ~Studentas() - objektu skaicius sumazejo."
+                 : "[KLAIDA] Destruktorius neiskviestas!")
+         << " |\n";
     cout << pilnaLinija << "\n";
 
     dabartinisIsvedimoRezimas() = IsvedimoRezimas::Vidurkis;
@@ -240,3 +253,4 @@ void demonstruotiRuleOfThreeIrIO() {
     }
     cout << "+--------------------------------------------------------------------+\n";
 }
+
