@@ -22,8 +22,8 @@ protected:
 public:
     virtual ~Zmogus() = default;
 
-    inline std::string vardas() const { return vardas_; }
-    inline std::string pavarde() const { return pavarde_; }
+    inline const std::string& vardas() const { return vardas_; }
+    inline const std::string& pavarde() const { return pavarde_; }
 
     void setVardas(const std::string& vardas);
     void setPavarde(const std::string& pavarde);
